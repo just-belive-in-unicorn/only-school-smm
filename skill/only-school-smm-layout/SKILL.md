@@ -13,7 +13,7 @@ description: Use for any ONLY SCHOOL SMM layout (post, carousel, Live/Design Sto
 
 Обовʼязково: `project/README.md` (найважливіші правила, протокол), `project/06-compositions.md` (каталог композицій), `project/05-formats.md` (сітки й сліпі зони формату). За потреби: `01-foundations.md` (колір, типографіка, головна група), `09-components.md`, `10-rubrics.md`, `02-brand-graphics.md` (логотип), `03-voice.md`, `08-checklist.md`, `tokens.json`. Перед першим макетом формату відкрий 1–2 еталони цього формату з `project/assets/References/` (`post-ref-*`, `yt-ref-*`, `reels-ref-*`, `live-ref-*`, `carousel-trig-*`, `story-own-*`) і `project/assets/Works/`.
 
-Шрифти для рендеру: `project/fonts/DrukTextLCG-Medium.ttf`, `Gilroy-Medium.ttf`, `Caveat-Regular.ttf` (`read_file` з `paths`, щоб отримати файли). У GitHub-репозиторії Druk і Gilroy немає (комерційні ліцензії) — бери їх з артефакту або попроси в користувача; Caveat є. Логотип: `project/assets/Logos/`.
+Шрифти для рендеру: `project/fonts/DrukTextLCG-Medium.ttf`, `Gilroy-Medium.ttf`, `Caveat-Regular.ttf` (`read_file` з `paths`, щоб отримати файли). У GitHub-репозиторії `only-school-smm` вони лежать у тій самій папці `project/fonts/`. Логотип: `project/assets/Logos/`.
 
 ## 2. Задача
 

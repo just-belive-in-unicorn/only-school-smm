@@ -65,9 +65,9 @@
 
 .os-tabs{display:flex;gap:12px;font:500 28px/1 var(--font-sans)}
 .os-tab{padding:calc(18px + .076em) 24px 18px;background:var(--ink);color:var(--paper);border-radius:0 0 var(--radius-s) var(--radius-s)}
-.os-tab--active{background:var(--glow-pink);color:var(--paper)}
+.os-tab--active{background:var(--glow-accent);color:var(--paper)}
 
-.os-folder{position:relative;border-radius:var(--radius-l);background:var(--paper);box-shadow:0 0 0 8px rgba(255,255,255,.9),0 0 50px 12px rgba(211,33,129,.6)}
+.os-folder{position:relative;border-radius:var(--radius-l);background:var(--paper);box-shadow:0 0 0 8px rgba(255,255,255,.9),0 0 50px 12px color-mix(in srgb,var(--glow-accent) 60%,transparent)}
 .os-folder::before{content:"";position:absolute;left:0;top:-58px;width:46%;height:90px;background:var(--paper);border-radius:var(--radius-l) var(--radius-l) 0 0}
 
 /* «Акцентне слово + плашка» (гайдлайн монтажу, розділ Типографіка) */

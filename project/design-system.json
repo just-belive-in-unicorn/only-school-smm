@@ -13,17 +13,9 @@
       "tile": "l"
     },
     "Brandbook": {
-      "files": {
-        "only-school-brandbook.pdf": {
-          "blob": "1c6b0a236349000672bcbb643dc394ef",
-          "name": "only-school-brandbook.pdf",
-          "size": 2165695,
-          "type": "application/pdf"
-        }
-      },
+      "files": {},
       "name": "Brandbook",
       "order": [
-        "only-school-brandbook.pdf",
         "palette-colors-gradients.png"
       ],
       "tile": "l"
@@ -220,10 +212,10 @@
     "References"
   ],
   "lastChange": {
-    "at": "2026-12-05T14:10:00+02:00",
+    "at": "2026-12-05T23:00:00+02:00",
     "by": "Настя",
     "via": "Claude",
-    "note": "Додано скрипт перевірки макета project/tools/os-check.txt (A0–A5 на рендері + накладка сітки) і опис у README; використовується скілом only-school-smm-layout."
+    "note": "Аудит: 17 виправлень суперечностей — колір кодового слова за контрастом; виняток Druk на плашках обкладинок; Reels 72–80px; радіуси (pill / s / m / l); Micro без «1/5»; шапка каруселі; режими для всіх кодів; частоти; биті посилання; колонка «Не повторювати» для Works і пункт чекліста; ротація без винятків; PDF-брендбук прибрано, 12 серій; glow-accent замість glow-pink, reels-safe-right 176, eye-line описано, bio-градієнт зафіксовано; прибрано хімію, географію, літературу."
   },
   "layout": "files",
   "libraries": [

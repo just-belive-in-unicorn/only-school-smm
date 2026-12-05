@@ -1,0 +1,11 @@
+<!-- @dsCard group="Шаблони" height=560 -->
+<style>
+html,body{margin:0;background:var(--paper-soft);background-image:radial-gradient(rgba(0,0,0,.12) 1.2px,transparent 1.2px);background-size:24px 24px}
+#root{padding:24px}
+#root div[style*="overflow: hidden"]{border-radius:14px;box-shadow:var(--shadow-card)}
+</style>
+<div id="root"></div>
+<script>
+var h=React.createElement,O=window.OnlySchool;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div',{style:{display:'flex',gap:'12px',flexWrap:'wrap'}},h('div',{style:{display:'flex',gap:'16px'}},h(O.PostAnnounce,{scale:0.37,script:'200-бальників',lead:'які мріють',date:'старт: 28 вересня'}),h(O.PostAnnounce,{scale:0.37,subject:'math',title:'НАЙСТРАШНІША\nТЕМА НМТ',script:'тригонометрія',lead:'безкоштовний',tag:'вебінар',date:'15 жовтня, 18:30',ticker:['УСЕ ПРО ТРИГОНОМЕТРІЮ']}))));
+</script>

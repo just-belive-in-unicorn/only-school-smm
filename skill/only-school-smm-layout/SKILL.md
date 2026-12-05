@@ -1,0 +1,361 @@
+---
+name: only-school-smm-layout
+description: Use for any ONLY SCHOOL SMM layout (post, carousel, Live/Design Stories, Reels/TikTok or YouTube cover, ad creative, Telegram image): materials audit, composition from the design system, render, auto-check.
+---
+
+# ONLY SCHOOL — макет SMM від брифу до здачі
+
+Скіл каже, **як** працювати. Усі значення (кольори, шрифти, сітки, сліпі зони, композиції, компоненти) — у дизайн-системі «ONLY SCHOOL SMM»; скіл їх не дублює. Відповідай користувачу українською.
+
+**Дизайн-система:** артефакт `269f1b4d-27fb-4931-89b9-4f07c78381c5` (https://claude.ai/artifact/5mcR9jmrbouNgf4zWFSCRa). Читай файли інструментом артефактів `read_file` (slug + path) або з GitHub-репозиторію `only-school-smm` — шляхи `project/...` однакові.
+
+## 1. Прочитай систему (щоразу, коли починаєш новий макет)
+
+Обовʼязково: `project/README.md` (найважливіші правила, протокол), `project/06-compositions.md` (каталог композицій), `project/05-formats.md` (сітки й сліпі зони формату). За потреби: `01-foundations.md` (колір, типографіка, головна група), `09-components.md`, `10-rubrics.md`, `02-brand-graphics.md` (логотип), `03-voice.md`, `08-checklist.md`, `tokens.json`. Перед першим макетом формату відкрий 1–2 еталони цього формату з `project/assets/References/` (`post-ref-*`, `yt-ref-*`, `reels-ref-*`, `live-ref-*`, `carousel-trig-*`, `story-own-*`) і `project/assets/Works/`.
+
+Шрифти для рендеру: `project/fonts/DrukTextLCG-Medium.ttf`, `Gilroy-Medium.ttf`, `Caveat-Regular.ttf` (`read_file` з `paths`, щоб отримати файли). У GitHub-репозиторії Druk і Gilroy немає (комерційні ліцензії) — бери їх з артефакту або попроси в користувача; Caveat є. Логотип: `project/assets/Logos/`.
+
+## 2. Задача
+
+Запиши для себе: формат (див. таблицю форматів); предмет (тема кольору); мета; **одне** головне повідомлення; **одна** дія (поле директу, кодове слово, дата) або «дії немає».
+
+## 3. Аудит матеріалів — до верстки (MUST)
+
+Склади таблицю «потрібно → надано → що замість» для кожного кадру: фото / відео, скриншоти-докази, тексти, цифри, дати, кодове слово, фото викладача, логотипи сервісів. Покажи її користувачу **до** верстки одним коротким повідомленням.
+
+- **Live Stories:** лише справжні фото / відео. Бракує чи не підходять (менше фото, ніж кадрів; одне фото на кілька кадрів; немає людини там, де композиція її вимагає; темні / розмиті) — **попередь**: скільки й яких кадрів бракує (що в кадрі, ракурс, вертикально 9:16). Не генеруй і не підставляй сток. Скажуть «роби з тим, що є» — верстай лише кадри, на які є фото.
+- **Design Stories, дописи, каруселі, реклама, обкладинки:** на кожне відсутнє зображення — **окремий промпт для генерації**; у макеті на цьому місці сірий плейсхолдер «фото: промпт №N». Структура промпта:
+  1. що в кадрі: герой / предмет-метафора теми, дія, емоція — з брифу;
+  2. середовище й світло: реалістичне фото, мʼяке студійне чи природне світло, без фільтрів;
+  3. колір: тло й акценти в гамі предмета (hex кольорів теми з `tokens.json`), без сторонніх яскравих кольорів;
+  4. композиція під макет: пропорції кадру, де вільна зона під головну групу, чи потрібна вирізка (рівне контрастне тло);
+  5. обмеження: без тексту, літер, логотипів, водяних знаків; українські реалії; без облич реальних публічних людей;
+  6. для серії — спільний стиль і світло для всіх промптів.
+- **Не генеруються ніколи:** тексти, цифри, дати, кодове слово, фото викладача. Бракує — запитай; у макеті помітна заглушка, не вигадане значення.
+
+## 4. Композиція
+
+За `06-compositions.md`: структура серії (що першим, що посередині, що останнім) і **код композиції для кожного кадру** (П-О1, П-С2, СД1, СЛ3, Т1, Ю1, РО1…). Ротація: та сама композиція двічі поспіль — лише в середині каруселі (там це обовʼязково); перший і останній кадр — з різних груп; у сторітейлі основа чергується фото ↔ графіка. Якщо жодна композиція не підходить — скажи й опиши нову за формою каталогу.
+
+## 5. Верстка
+
+HTML-полотно в розмірі формату, одне полотно = один кадр. Розмітка ролей потрібна скрипту перевірки:
+
+| data-role | що це |
+|---|---|
+| `group` | головна група (заголовок + зміст) — обгортка |
+| `title` / `subtitle` | заголовок / підводка (з `text-box: trim-both cap alphabetic`) |
+| `content` | зміст групи (картка, носій, UI) |
+| `plashka` | плашка з текстом (текст має бути по центру) |
+| `text` | багаторядковий текстовий блок |
+| `fixed` | закріплене біля краю: шапка, перехід, логотип, стікер |
+| `free` | фото навпроліт, тло, декор — не перевіряється |
+
+На полотні: `data-format` (post · carousel · story · live · square · ad-feed · ad-square · ad-story · yt · reels) і `data-w` (ширина формату). `data-rotated` — повернутий елемент (без перевірки колонок); `data-minimal` на групі — фінальний заклик чи обкладинка (поріг заповнення 40% замість 65%).
+
+Головні правила верстки (повністю — у системі):
+- **Головна група:** заголовок → 60px → зміст (підводка — 24); група по центру робочої зони; робоча зона = поля формату мінус закріплені елементи й 72px від кожного.
+- Краї блоків — на колонках сітки або симетрично відносно осі; відстані кратні 12; текст у плашках по центру (Gilroy — `padding-top: 0.076em`); рядки в блоці рівні.
+- Жирного Gilroy немає (лише Medium); Caveat — не більше 2–3 слів; дудлів немає; стрілки — тонкі SVG 2.5px; градієнти — лише з токенів `gradient` свого предмета; без свайпів і нумерації; без крапок на тлі.
+
+Мінімальний приклад полотна (допис-карусель, П-С1):
+
+```html
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><style>
+@font-face{font-family:Druk;src:url(DrukTextLCG-Medium.ttf)}
+@font-face{font-family:Gilroy;src:url(Gilroy-Medium.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#222;display:flex;gap:40px;padding:40px}
+.c{position:relative;width:1080px;height:1350px;overflow:hidden;color:#fff;font-family:Gilroy;background:linear-gradient(to bottom right,#582D52,#3F1E3B)}
+.head{position:absolute;left:0;right:0;top:72px;text-align:center;font:500 32px/1 Gilroy;color:rgba(255,255,255,.6);text-box:trim-both cap alphabetic}
+.zone{position:absolute;left:96px;width:888px;top:166px;bottom:240px;display:flex;flex-direction:column;justify-content:center}
+.title{font:500 96px/.9 Druk;letter-spacing:-.05em;text-transform:uppercase;text-box:trim-both cap alphabetic}
+.cards{margin-top:60px;display:flex;flex-direction:column;gap:24px}
+.card{background:#fff;color:#000;border-radius:24px;padding:60px 48px;font:500 60px/1.15 Gilroy}
+.trans{position:absolute;left:50%;transform:translateX(-50%);bottom:96px}
+.pl{height:72px;padding:.076em 36px 0;display:flex;align-items:center;border-radius:12px;background:rgba(0,0,0,.45);font:500 40px/1 Gilroy;white-space:nowrap}
+</style></head><body>
+<div class="c" id="s1" data-format="carousel" data-w="1080">
+  <div class="head" data-role="fixed">ONLY SCHOOL</div>
+  <div class="zone"><div data-role="group" id="g1">
+    <div class="title" data-role="title">Логарифм добутку<br>не дорівнює сумі</div>
+    <div class="cards" data-role="content">
+      <div class="card">log(xy) = log x + log y</div>
+      <div class="card">log(x + y) так не працює</div>
+    </div></div></div>
+  <div class="trans" data-role="fixed"><div class="pl" data-role="plashka">а тепер головна пастка</div></div>
+</div>
+</body></html>
+
+```
+
+## 6. Рендер і перевірка (MUST перед здачею)
+
+1. Збережи скрипт нижче як `os_check.py` (один раз за сесію). Потрібні `playwright` і `Pillow` (`pip install playwright pillow --break-system-packages`; браузер — `playwright install chromium` або змінна `CHROME` зі шляхом до Chrome).
+2. `python3 os_check.py layout.html --out check` — перевіряє кожне полотно: розмір, поля й сліпі зони (A5), колонки (A1), відстані в головній групі й центрування групи (A0), кратність 12 (A2), центр тексту в плашках за пікселями (A3), рівні рядки (A4), заповнення робочої зони. Код виходу 0 — усе ✓.
+3. Кожен ✗ виправ і запусти знову, поки не буде ✓. Сітку-накладку `check/<кадр>_grid.png` подивись сам (Read): колонки, поля, баланс.
+4. Потім очима — те, чого скрипт не бачить: текст не на обличчях; контраст; ієрархія (одне головне); жива деталь має функцію; Caveat ≤ 3 слів; тексти з брифу дослівно; пункти рівнів B і C з `08-checklist.md`.
+5. Рендер PNG кожного кадру в точному розмірі формату (Playwright, `device_scale_factor` 1; для YouTube — 2560×1440 або 1280×720).
+
+```python
+#!/usr/bin/env python3
+"""ONLY SCHOOL — перевірка макета перед здачею.
+
+Використання:
+  python3 os_check.py layout.html [--frame '#s1'] [--out report_dir]
+
+Макет — HTML з одним чи кількома полотнами `[data-format]`
+(post | carousel | story | live | square | ad-feed | ad-square | ad-story | yt | reels).
+Ролі елементів задаються атрибутом data-role:
+  group     — головна група (заголовок + зміст), обгортка
+  title     — заголовок (Druk/Gilroy з text-box: trim-both cap alphabetic)
+  subtitle  — підводка
+  content   — зміст групи (картка, носій, UI)
+  plashka   — плашка з текстом усередині (текст має стояти по центру)
+  text      — багаторядковий текстовий блок (перевірка рівних рядків)
+  fixed     — закріплений елемент біля краю (шапка, перехід, логотип, стікер)
+  free      — не перевіряти (фото навпроліт, тло, декор)
+Атрибут data-rotated на елементі вимикає перевірку колонок для нього.
+Атрибут data-minimal на групі (фінальний заклик, обкладинка) знижує поріг заповнення з 2/3 до 40%.
+"""
+import argparse, asyncio, json, os, sys
+from statistics import median
+
+FORMATS = {
+    # w, h, top, bottom, side, cols, gutter, group_zone (optional y-range for the group)
+    'post':      dict(w=1080, h=1350, top=96,  bottom=96,  side=96,  cols=12, gut=24),
+    'carousel':  dict(w=1080, h=1350, top=96,  bottom=96,  side=96,  cols=12, gut=24),
+    'square':    dict(w=1080, h=1080, top=96,  bottom=96,  side=96,  cols=12, gut=24),
+    'ad-feed':   dict(w=1080, h=1350, top=96,  bottom=96,  side=96,  cols=12, gut=24),
+    'ad-square': dict(w=1080, h=1080, top=96,  bottom=96,  side=96,  cols=12, gut=24),
+    'story':     dict(w=1080, h=1920, top=250, bottom=350, side=120, cols=12, gut=24),
+    'live':      dict(w=1080, h=1920, top=250, bottom=350, side=120, cols=12, gut=24),
+    'ad-story':  dict(w=1080, h=1920, top=269, bottom=672, side=120, cols=12, gut=24),
+    'reels':     dict(w=1080, h=1920, top=420, bottom=420, side=96,  cols=12, gut=24),
+    'yt':        dict(w=1280, h=720,  top=72,  bottom=72,  side=88,  cols=12, gut=24),
+}
+TOL = 2
+TITLE_GAP, SUB_GAP, CLEAR = 60, 24, 72
+
+JS_COLLECT = r"""
+(sel) => {
+  const frames = sel ? [document.querySelector(sel)] : [...document.querySelectorAll('[data-format]')];
+  return frames.filter(Boolean).map((f, fi) => {
+    const fr = f.getBoundingClientRect();
+    const k = fr.width / parseFloat(f.dataset.w || fr.width);
+    const rel = r => ({x: (r.left - fr.left), y: (r.top - fr.top), r: (r.right - fr.left), b: (r.bottom - fr.top)});
+    const lines = el => {
+      const rg = document.createRange(); rg.selectNodeContents(el);
+      const rs = [...rg.getClientRects()].filter(r => r.width > 2 && r.height > 2);
+      // merge rects on the same line
+      const L = [];
+      for (const r of rs) {
+        const m = L.find(l => Math.abs(l.top - r.top) < r.height * 0.5);
+        if (m) { m.left = Math.min(m.left, r.left); m.right = Math.max(m.right, r.right); }
+        else L.push({top: r.top, left: r.left, right: r.right});
+      }
+      return L.map(l => l.right - l.left);
+    };
+    const els = [...f.querySelectorAll('[data-role]')].map((e, i) => {
+      if (!e.id) e.id = `oschk_${fi}_${i}`;
+      const parentGroup = e.closest('[data-role="group"]');
+      return {id: e.id, role: e.dataset.role, rotated: e.hasAttribute('data-rotated'),
+              box: rel(e.getBoundingClientRect()), lines: lines(e),
+              inGroup: parentGroup && parentGroup !== e ? parentGroup.id || null : null,
+              text: (e.innerText || '').trim().slice(0, 40),
+              fs: parseFloat(getComputedStyle(e).fontSize), ff: getComputedStyle(e).fontFamily};
+    });
+    // children of each group in order
+    const groups = [...f.querySelectorAll('[data-role="group"]')].map(g => ({
+      id: g.id, minimal: g.hasAttribute('data-minimal'), kids: [...g.children].filter(c => c.getBoundingClientRect().height > 0).map(c => {
+        if (!c.id) c.id = 'oschk_k_' + Math.random().toString(36).slice(2, 8);
+        return {id: c.id, role: c.dataset.role || '', box: rel(c.getBoundingClientRect())};
+      })}));
+    return {id: f.id || `frame${fi}`, format: f.dataset.format, w: fr.width, h: fr.height, els, groups};
+  });
+}
+"""
+
+
+def columns(fm, scale):
+    side, gut, cols = fm['side'] * scale, fm['gut'] * scale, fm['cols']
+    W = fm['w'] * scale
+    cw = (W - 2 * side - gut * (cols - 1)) / cols
+    lefts = [side + i * (cw + gut) for i in range(cols)]
+    rights = [l + cw for l in lefts]
+    return lefts, rights, W / 2
+
+
+def near(v, arr, tol):
+    return min(abs(v - a) for a in arr) <= tol
+
+
+CAP = {"druk": .744, "gilroy": .70, "caveat": .60}
+
+
+def plashka_center(png_path, fs, ff):
+    """Paddings (l, r, t, b) from the plashka box to its text: left/right by ink, top = cap height above the baseline (system rule: caps are centred), bottom = baseline."""
+    from PIL import Image
+    import numpy as np
+    im = np.asarray(Image.open(png_path).convert('RGB')).astype(int)
+    h, w, _ = im.shape
+    # fill = median colour of a ring 25-35% in from the edges (inside rounded corners, outside text)
+    ring = np.concatenate([im[h // 2, int(w * .03):int(w * .08)], im[h // 2, int(w * .92):int(w * .97)]])
+    fill = np.median(ring, axis=0)
+    diff = np.abs(im - fill).sum(-1)
+    m = diff > 90
+    # ignore outer 3px (anti-aliased border / radius)
+    m[:3, :] = m[-3:, :] = False; m[:, :3] = m[:, -3:] = False
+    rows = m.sum(1); colsum = m.sum(0)
+    ys = np.where(rows > 0)[0]; xs = np.where(colsum > 0)[0]
+    if len(ys) == 0:
+        return None
+    # baseline: last row whose ink >= 35% of the median inked row (drops descenders)
+    med = median([r for r in rows if r > 0])
+    body = [y for y in ys if rows[y] >= .35 * med]
+    base = body[-1] + 1
+    cap = next((v for k, v in CAP.items() if k in (ff or '').lower()), .7)
+    top = base - cap * fs
+    return dict(l=int(xs[0]), r=int(w - 1 - xs[-1]), t=float(top), b=float(h - base))
+
+
+async def run(path, frame_sel, outdir):
+    from playwright.async_api import async_playwright
+    os.makedirs(outdir, exist_ok=True)
+    report = []
+    async with async_playwright() as p:
+        exe = os.environ.get('CHROME') or None
+        b = await p.chromium.launch(executable_path=exe) if exe else await p.chromium.launch()
+        pg = await b.new_page(viewport={'width': 2400, 'height': 2200})
+        await pg.goto('file://' + os.path.abspath(path))
+        await pg.evaluate('document.fonts.ready')
+        await pg.wait_for_timeout(400)
+        frames = await pg.evaluate(JS_COLLECT, frame_sel)
+        for fr in frames:
+            fm = FORMATS.get(fr['format'])
+            issues, ok = [], []
+            if not fm:
+                report.append({'frame': fr['id'], 'error': f"невідомий формат {fr['format']}"}); continue
+            s = fr['w'] / fm['w']
+            if abs(fr['h'] / s - fm['h']) > 1:
+                issues.append(f"розмір полотна {fr['w']/s:.0f}×{fr['h']/s:.0f}, очікується {fm['w']}×{fm['h']}")
+            L, R, axis = columns(fm, s)
+            safe = dict(x=fm['side'] * s, y=fm['top'] * s, r=(fm['w'] - fm['side']) * s, b=(fm['h'] - fm['bottom']) * s)
+            T = TOL * s
+            byid = {e['id']: e for e in fr['els']}
+            for e in fr['els']:
+                if e['role'] == 'free':
+                    continue
+                bx = e['box']; name = f"{e['role']} «{e['text'][:24]}»"
+                # 1. safe zone (fixed elements may sit outside the vertical safe zone, e.g. header at y 72)
+                if e['role'] != 'fixed':
+                    if bx['x'] < safe['x'] - T or bx['r'] > safe['r'] + T or bx['y'] < safe['y'] - T or bx['b'] > safe['b'] + T:
+                        issues.append(f"A5 {name}: виходить за поля / сліпу зону ({bx['x']/s:.0f},{bx['y']/s:.0f})–({bx['r']/s:.0f},{bx['b']/s:.0f})")
+                # 2. columns (top-level blocks only: group, and roles not inside a group)
+                if e['role'] in ('group', 'plashka', 'content', 'title') and not e['rotated'] and not (e['inGroup'] and e['role'] != 'group'):
+                    cx = (bx['x'] + bx['r']) / 2
+                    sym = abs(cx - axis) <= T
+                    if not sym and not (near(bx['x'], L, T) and near(bx['r'], R, T)):
+                        issues.append(f"A1 {name}: краї {bx['x']/s:.0f}…{bx['r']/s:.0f} не на колонках і блок не по центру")
+                # 3. equal lines
+                if e['role'] in ('title', 'text', 'subtitle') and len(e['lines']) > 1:
+                    ratio = min(e['lines']) / max(e['lines'])
+                    need = .85 if e['role'] == 'title' else .8
+                    if ratio < need:
+                        issues.append(f"A4 {name}: рядки нерівні (найкоротший {ratio:.0%} від найдовшого, треба ≥ {need:.0%})")
+            # 4. group: gaps, centring in the work zone, clearance to fixed elements
+            fixed = [e['box'] for e in fr['els'] if e['role'] == 'fixed']
+            for g in fr['groups']:
+                gb = byid.get(g['id'], {}).get('box')
+                if not gb:
+                    continue
+                kids = g['kids']
+                for a, c in zip(kids, kids[1:]):
+                    gap = (c['box']['y'] - a['box']['b']) / s
+                    if a['role'] == 'title' and c['role'] == 'subtitle':
+                        want = SUB_GAP
+                    elif a['role'] in ('title', 'subtitle'):
+                        want = TITLE_GAP
+                    else:
+                        want = None
+                    if want is not None and abs(gap - want) > TOL:
+                        issues.append(f"A0 відстань {a['role']} → {c['role'] or 'зміст'} = {gap:.0f}, треба {want}")
+                    elif want is None and abs(gap / 12 - round(gap / 12)) * 12 > TOL:
+                        issues.append(f"A2 відстань між елементами групи {gap:.0f} не кратна 12")
+                top_lim, bot_lim = safe['y'], safe['b']
+                for fx in fixed:
+                    if fx['b'] <= gb['y']:
+                        top_lim = max(top_lim, fx['b'] + CLEAR * s)
+                        if gb['y'] - fx['b'] < CLEAR * s - T:
+                            issues.append(f"A0 група ближче за {CLEAR} до закріпленого елемента зверху ({(gb['y']-fx['b'])/s:.0f})")
+                    elif fx['y'] >= gb['b']:
+                        bot_lim = min(bot_lim, fx['y'] - CLEAR * s)
+                        if fx['y'] - gb['b'] < CLEAR * s - T:
+                            issues.append(f"A0 група ближче за {CLEAR} до закріпленого елемента знизу ({(fx['y']-gb['b'])/s:.0f})")
+                above, below = (gb['y'] - top_lim) / s, (bot_lim - gb['b']) / s
+                if abs(above - below) > 4 and fr['format'] not in ('live', 'yt'):
+                    issues.append(f"A0 група не по центру робочої зони: зверху {above:.0f}, знизу {below:.0f}")
+                zone_h = (bot_lim - top_lim) / s
+                fill = (gb['b'] - gb['y']) / s / zone_h if zone_h > 0 else 1
+                need = .4 if g.get("minimal") else .65
+                if fill < need and fr['format'] not in ('live',):
+                    issues.append(f"A0 група займає {fill:.0%} висоти робочої зони (треба ≥ {need:.0%}): збільш зміст, а не відстані")
+                ok.append(f"група: {fill:.0%} висоти робочої зони, порожнеча {above:.0f} / {below:.0f}")
+            # 5. plashka centring (pixels)
+            for e in fr['els']:
+                if e['role'] != 'plashka':
+                    continue
+                shot = os.path.join(outdir, f"{fr['id']}_{e['id']}.png")
+                await pg.locator('#' + e['id']).screenshot(path=shot)
+                pad = plashka_center(shot, e['fs'], e['ff'])
+                if pad:
+                    dx, dy = abs(pad['l'] - pad['r']) / s, abs(pad['t'] - pad['b']) / s
+                    if dx > TOL or dy > TOL:
+                        issues.append(f"A3 плашка «{e['text'][:24]}»: текст не по центру (ліво/право {pad['l']/s:.0f}/{pad['r']/s:.0f}, верх/низ {pad['t']/s:.0f}/{pad['b']/s:.0f})")
+                    else:
+                        ok.append(f"плашка «{e['text'][:20]}» по центру (±{max(dx,dy):.1f}px)")
+            # overlay with grid
+            over = os.path.join(outdir, f"{fr['id']}_grid.png")
+            await pg.evaluate("""([sel, L, R, safe]) => {
+                const f = document.querySelector(sel); const o = document.createElement('div');
+                o.id='oschk_overlay'; o.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:99999';
+                for (let i=0;i<L.length;i++){const c=document.createElement('div');
+                  c.style.cssText=`position:absolute;top:0;bottom:0;left:${L[i]}px;width:${R[i]-L[i]}px;background:rgba(255,0,80,.08);border-left:1px solid rgba(255,0,80,.35);border-right:1px solid rgba(255,0,80,.35)`;o.appendChild(c);}
+                const s=document.createElement('div');
+                s.style.cssText=`position:absolute;left:${safe.x}px;top:${safe.y}px;width:${safe.r-safe.x}px;height:${safe.b-safe.y}px;outline:2px dashed rgba(0,160,255,.8)`;o.appendChild(s);
+                if (getComputedStyle(f).position==='static') f.style.position='relative';
+                f.appendChild(o);}""", ['#' + fr['id'] if not frame_sel else frame_sel, L, R, safe])
+            await pg.locator('#' + fr['id'] if not frame_sel else frame_sel).screenshot(path=over)
+            await pg.evaluate("document.getElementById('oschk_overlay').remove()")
+            report.append({'frame': fr['id'], 'format': fr['format'], 'pass': not issues, 'issues': issues, 'ok': ok, 'overlay': over})
+        await b.close()
+    return report
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('html'); ap.add_argument('--frame'); ap.add_argument('--out', default='check_out')
+    a = ap.parse_args()
+    rep = asyncio.run(run(a.html, a.frame, a.out))
+    allok = True
+    for r in rep:
+        if 'error' in r:
+            print(f"✗ {r['frame']}: {r['error']}"); allok = False; continue
+        print(f"{'✓' if r['pass'] else '✗'} {r['frame']} ({r['format']})")
+        for i in r['issues']: print('   ✗', i)
+        for o in r['ok']: print('   ·', o)
+        allok &= r['pass']
+    json.dump(rep, open(os.path.join(a.out, 'report.json'), 'w'), ensure_ascii=False, indent=2)
+    sys.exit(0 if allok else 1)
+
+
+if __name__ == '__main__':
+    main()
+
+```
+
+## 7. Здача
+
+- Файли PNG кожного кадру (і HTML-джерело, якщо просять). Якщо до сесії підʼєднаний компʼютер користувача — запиши файли в папку, яку він назвав (за замовчуванням «Завантаження»).
+- Коротко: формат і коди композицій по кадрах («П-О1 → П-С2 → П-С2 → П-Ф1»); результат перевірки («сітка ✓, відступи ✓, центрування ✓» або що виправлено); аудит матеріалів і промпти для генерації, якщо були; відкриті питання (бракує фото, текстів, рішень).
+- Правки в коментарях до артефакту: відповідай у треді коментаря + один рядок у чаті; треди не закривай. Перед правкою живого артефакту перечитай його — не затирай чужих змін.

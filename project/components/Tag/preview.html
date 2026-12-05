@@ -1,0 +1,11 @@
+<!-- @dsCard group="Елементи" height=120 -->
+<style>
+html,body{margin:0;background:var(--paper-soft);background-image:radial-gradient(rgba(0,0,0,.12) 1.2px,transparent 1.2px);background-size:24px 24px}
+#root{padding:24px}
+#root div[style*="overflow: hidden"]{border-radius:14px;box-shadow:var(--shadow-card)}
+</style>
+<div id="root"></div>
+<script>
+var h=React.createElement,O=window.OnlySchool;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div',{style:{display:'flex',gap:'12px',flexWrap:'wrap'}},h(O.Canvas,{format:'1:1',subject:'ukr',bg:'ink',scale:0.42},h('div',{className:'os-layer',style:{top:'120px',display:'flex',flexDirection:'column',gap:'40px',alignItems:'flex-start'}},h(O.Tag,{tone:'accent',rotate:-2},'безкоштовний вебінар'),h(O.Tag,{tone:'main'},'онлайн-заняття'),h(O.Tag,{tone:'orange',dot:true},'вступити на бюджет'),h(O.Tag,{tone:'paper'},'з української?'),h(O.Tag,{tone:'main',highlight:'meet 👉 '},'зустрічатися')))));
+</script>

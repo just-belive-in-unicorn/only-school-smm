@@ -1,0 +1,12 @@
+<!-- @dsCard group="Елементи" height=300 -->
+<style>
+html,body{margin:0;background:var(--paper-soft);background-image:radial-gradient(rgba(0,0,0,.12) 1.2px,transparent 1.2px);background-size:24px 24px}
+#root{padding:24px}
+#root div[style*="overflow: hidden"]{border-radius:14px;box-shadow:var(--shadow-card)}
+</style>
+<div id="root"></div>
+<script>
+var h=React.createElement,O=window.OnlySchool;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div',{style:{display:'flex',gap:'12px'}},
+ ['math','hist','eng'].map(function(s){return h(O.Canvas,{key:s,format:'1:1',subject:s,photo:'',shade:false,scale:0.26},h(O.ColorCloud,{x:120,y:380,w:840,h:380,tone:s==='hist'?'main':'accent'}),h('div',{className:'os-layer',style:{top:'440px'}},h(O.Headline,{size:'m',align:'center'},'ТЕКСТ НА ХМАРІ')))})));
+</script>

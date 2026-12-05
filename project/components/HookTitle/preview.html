@@ -1,0 +1,15 @@
+<!-- @dsCard group="Елементи" height=300 -->
+<style>
+html,body{margin:0;background:var(--paper-soft);background-image:radial-gradient(rgba(0,0,0,.12) 1.2px,transparent 1.2px);background-size:24px 24px}
+#root{padding:24px}
+#root div[style*="overflow: hidden"]{border-radius:14px;box-shadow:var(--shadow-card)}
+</style>
+<div id="root"></div>
+<script>
+var h=React.createElement,O=window.OnlySchool;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div',{style:{display:'flex',gap:'12px',flexWrap:'wrap'}},
+ h(O.Canvas,{format:'1:1',subject:'bio',bg:'chalk',scale:0.26},h('div',{className:'os-layer',style:{top:'330px'}},h(O.HookTitle,{title:'ЯК СТУДЕНТИ-МЕДИКИ',plashka:'знають біологію?',plashkaTone:'accent'}))),
+ h(O.Canvas,{format:'1:1',subject:'eng',bg:'ink',scale:0.26},h('div',{className:'os-layer',style:{top:'300px'}},h(O.HookTitle,{title:'БОРЯТЬСЯ\nБОРЮТЬСЯ',bridge:'чи',size:'l',plashka:'зустрічатися',highlight:'meet 👉 '}))),
+ h(O.Canvas,{format:'1:1',subject:'ukr',bg:'ink',scale:0.26},h(O.ColorCloud,{x:140,y:430,w:800,h:380,tone:'main'}),h('div',{className:'os-layer',style:{top:'380px'}},h(O.HookTitle,{tease:'придумала',title:'ЯК ДУМАЄТЕ,\nМЕНЕ ПІДТРИМАЛИ?'})))
+));
+</script>

@@ -1,0 +1,341 @@
+{
+  "manifestVersion": 3,
+  "name": "ONLY SCHOOL SMM",
+  "namespace": "OnlySchool",
+  "files": [
+    "01-foundations.md",
+    "02-brand-graphics.md",
+    "03-voice.md",
+    "04-principles.md",
+    "05-formats.md",
+    "06-templates.md",
+    "07-assets.md",
+    "08-checklist.md",
+    "assets/Backgrounds/README.md",
+    "assets/Brandbook/README.md",
+    "assets/Doodles/README.md",
+    "assets/Puzzles/README.md",
+    "assets/References/README.md",
+    "assets/Textures/README.md",
+    "assets/Works/README.md",
+    "components/Canvas/README.md",
+    "components/ChatBubble/README.md",
+    "components/ColorCloud/README.md",
+    "components/CtaButton/README.md",
+    "components/DateTabs/README.md",
+    "components/Headline/README.md",
+    "components/HookTitle/README.md",
+    "components/InfoCard/README.md",
+    "components/PostAnnounce/README.md",
+    "components/ScheduleRow/README.md",
+    "components/SquarePromo/README.md",
+    "components/StoryWebinar/README.md",
+    "components/Tag/README.md",
+    "components/Ticker/README.md",
+    "components/bundle.css",
+    "components/bundle.js",
+    "components/index.d.ts",
+    "fonts/DrukTextLCG-Medium.ttf",
+    "fonts/Gilroy-Black.ttf",
+    "fonts/Gilroy-Bold.ttf",
+    "fonts/Gilroy-Medium.ttf",
+    "fonts/Gilroy-Regular.ttf",
+    "fonts/Gilroy-Semibold.ttf",
+    "patterns.md",
+    "tokens.css"
+  ],
+  "libraries": [
+    {
+      "name": "react",
+      "version": "18",
+      "global": "React"
+    },
+    {
+      "name": "react-dom",
+      "version": "18",
+      "global": "ReactDOM"
+    }
+  ],
+  "components": [
+    {
+      "name": "Canvas",
+      "group": "Основи",
+      "summary": "Полотно формату 1080px — 4:5, 9:16 або 1:1 — з кольорами предмета і тлом."
+    },
+    {
+      "name": "Headline",
+      "group": "Типографіка",
+      "summary": "Заголовок Druk великими з трекінгом −0.05em (−5%) і опційним рукописним словом Caveat поверх."
+    },
+    {
+      "name": "Tag",
+      "group": "Елементи",
+      "summary": "Плашка субтитра або уточнення: Gilroy Medium (точково Regular) малими, повністю заокруглена, у кольорі предмета."
+    },
+    {
+      "name": "CtaButton",
+      "group": "Елементи",
+      "summary": "Кнопка дії великими зі стрілкою ↓ і білою «наліпковою» обводкою."
+    },
+    {
+      "name": "InfoCard",
+      "group": "Елементи",
+      "summary": "Біла картка з іконкою в колі й текстом, де одна фраза виділена кольором предмета."
+    },
+    {
+      "name": "ScheduleRow",
+      "group": "Елементи",
+      "summary": "Рядок розкладу: фото викладача + смуга кольору предмета з темою і часом."
+    },
+    {
+      "name": "ChatBubble",
+      "group": "Елементи",
+      "summary": "Бульбашка повідомлення в стилі месенджера — для дописів-«переписок»."
+    },
+    {
+      "name": "Ticker",
+      "group": "Елементи",
+      "summary": "Бігучий рядок Druk по нижньому краю допису: «ONLY-КУРС | 2 ГРУПА |»."
+    },
+    {
+      "name": "DateTabs",
+      "group": "Елементи",
+      "summary": "Вкладки дат угорі квадрата: «04.09 · 05.09 · 06.09 – ОСТАННІЙ ДЕНЬ»."
+    },
+    {
+      "name": "HookTitle",
+      "group": "Елементи",
+      "summary": "Формат «акцентне слово + плашка» з гайдлайну монтажу: Druk-заголовок великими, під ним плашка Gilroy кольору предмета."
+    },
+    {
+      "name": "ColorCloud",
+      "group": "Елементи",
+      "summary": "Кольорова «хмара» — м'який розмитий градієнт під текстом, що додає контрасту на фото без затемнення всього кадру."
+    },
+    {
+      "name": "PostAnnounce",
+      "group": "Шаблони",
+      "summary": "Шаблон допису 4:5: крейдове тло, Druk-заголовок з рукописним словом, капсула, дата й бігучий рядок."
+    },
+    {
+      "name": "StoryWebinar",
+      "group": "Шаблони",
+      "summary": "Шаблон сторіс 9:16 для анонсу безкоштовного вебінару: заголовок, плашка, рамка-«папка» під відео, кнопка і дефіцит."
+    },
+    {
+      "name": "SquarePromo",
+      "group": "Шаблони",
+      "summary": "Шаблон картинки 1:1 для Telegram: повноекранне фото, вкладки дат і великий Druk-заголовок унизу."
+    }
+  ],
+  "assetGroups": [
+    {
+      "name": "Brandbook",
+      "tile": "l",
+      "order": [
+        "only-school-brandbook.pdf"
+      ],
+      "files": [
+        {
+          "path": "assets/Brandbook/only-school-brandbook.pdf",
+          "id": "1c6b0a236349000672bcbb643dc394ef"
+        }
+      ]
+    },
+    {
+      "name": "Works",
+      "tile": "l",
+      "order": [
+        "01-story-grants.jpg",
+        "02-story-dovzhenko.jpg",
+        "03-story-history-first-frame.jpg",
+        "04-story-oun-upa.jpg",
+        "05-story-when-to-start.jpg",
+        "06-story-exhibition-35.jpg",
+        "07-story-english-nmt.jpg",
+        "08-story-personal-plan.jpg",
+        "09-carousel-progress-month.jpg",
+        "10-carousel-trig-formulas.jpg",
+        "11-carousel-rock-paper-scissors.jpg"
+      ]
+    },
+    {
+      "name": "Puzzles",
+      "tile": "s",
+      "order": [
+        "puzzle-yellow.svg",
+        "puzzle-pink.svg",
+        "puzzle-purple.svg",
+        "puzzle-red.svg",
+        "puzzle-blue.svg",
+        "puzzle-light-blue.svg",
+        "puzzle-glass.svg",
+        "puzzle.svg"
+      ]
+    },
+    {
+      "name": "Backgrounds",
+      "tile": "l",
+      "order": [
+        "bg-hist-hieroglyphs.jpg",
+        "bg-bio-molecules.jpg",
+        "bg-eng-chalkboard.jpg",
+        "bg-school-lockers.jpg"
+      ]
+    },
+    {
+      "name": "Textures",
+      "tile": "l",
+      "order": [
+        "chalk-dark.jpg",
+        "chalk-green.jpg"
+      ]
+    },
+    {
+      "name": "References",
+      "order": [
+        "story-own-01.jpg",
+        "story-own-02.jpg",
+        "story-own-03.jpg",
+        "story-own-04.jpg",
+        "ref-story-gradient-script.jpg",
+        "ref-square-ui-timeline.jpg",
+        "carousel-trig-01.jpg",
+        "carousel-trig-02.jpg",
+        "carousel-trig-03.jpg",
+        "carousel-trig-04.jpg",
+        "post-4x5-01.jpg",
+        "post-4x5-02.jpg",
+        "post-4x5-03.jpg",
+        "post-4x5-04.jpg",
+        "post-4x5-05.jpg",
+        "post-4x5-06.jpg",
+        "post-4x5-07.jpg",
+        "post-4x5-08.jpg",
+        "post-4x5-09.jpg",
+        "post-4x5-10.jpg",
+        "post-4x5-11.jpg",
+        "post-4x5-12.jpg",
+        "post-4x5-13.jpg",
+        "post-4x5-14.jpg",
+        "story-9x16-01.jpg",
+        "story-9x16-02.jpg",
+        "story-9x16-03.jpg",
+        "story-9x16-04.jpg",
+        "story-9x16-05.jpg",
+        "story-9x16-06.jpg",
+        "story-9x16-07.jpg",
+        "story-9x16-08.jpg",
+        "story-9x16-09.jpg",
+        "story-9x16-10.jpg",
+        "story-9x16-11.jpg",
+        "story-9x16-12.jpg",
+        "story-9x16-13.jpg",
+        "story-9x16-14.jpg",
+        "square-1x1-01.jpg",
+        "square-1x1-02.jpg",
+        "square-1x1-03.jpg",
+        "square-1x1-04.jpg",
+        "square-1x1-05.jpg"
+      ]
+    },
+    {
+      "name": "Doodles",
+      "tile": "s",
+      "order": [
+        "tick.svg",
+        "tick-2.svg",
+        "cross.svg",
+        "arrow-right.svg",
+        "arrow-ne.svg",
+        "arrow-se.svg",
+        "arrow-down.svg",
+        "star.svg",
+        "heart.svg",
+        "fire.svg",
+        "zap.svg",
+        "bulb.svg",
+        "crown.svg",
+        "question.svg",
+        "arrow-circle-down.svg",
+        "arrow-circle-right.svg",
+        "arrow-down-1.svg",
+        "arrow-left.svg",
+        "arrow-nw.svg",
+        "arrow-single-down.svg",
+        "arrow-single-left.svg",
+        "arrow-single-right.svg",
+        "arrow-single-up.svg",
+        "arrow-sw.svg",
+        "arrow-up-1.svg",
+        "arrow-up.svg",
+        "arrow.svg",
+        "balloon.svg",
+        "bell.svg",
+        "cake.svg",
+        "calculator.svg",
+        "calendar.svg",
+        "caution.svg",
+        "checklist.svg",
+        "chevrons-down.svg",
+        "chevrons-right.svg",
+        "clock.svg",
+        "cloud.svg",
+        "coffee-cup-1.svg",
+        "diamond.svg",
+        "eraser.svg",
+        "flag.svg",
+        "flask.svg",
+        "folded-hands.svg",
+        "gift.svg",
+        "globe.svg",
+        "hand.svg",
+        "info.svg",
+        "key.svg",
+        "magic-wand.svg",
+        "megaphone.svg",
+        "microscope.svg",
+        "ok.svg",
+        "pencil-ruler.svg",
+        "pencil.svg",
+        "pin.svg",
+        "point-down.svg",
+        "point-left.svg",
+        "point-right.svg",
+        "point-up.svg",
+        "puzzle.svg",
+        "rocket.svg",
+        "rotate.svg",
+        "ruler.svg",
+        "sad-emoji.svg",
+        "search.svg",
+        "shocked-emoji.svg",
+        "smiling-emoji.svg",
+        "stopwatch.svg",
+        "sun.svg",
+        "sync.svg",
+        "target.svg",
+        "test-tube.svg",
+        "thumbs-down.svg",
+        "thumbs-up.svg",
+        "trend-down.svg",
+        "trend-up.svg",
+        "trophy.svg",
+        "v.svg",
+        "wink-emoji.svg",
+        "worried-emoji.svg"
+      ]
+    }
+  ],
+  "storage": {
+    "files": {
+      "assets/Brandbook/only-school-brandbook.pdf": {
+        "store": "blob",
+        "id": "1c6b0a236349000672bcbb643dc394ef",
+        "bytes": 2165695,
+        "type": "application/pdf"
+      }
+    },
+    "blobBytesUsed": 2165695
+  }
+}

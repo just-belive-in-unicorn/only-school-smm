@@ -1,0 +1,244 @@
+{
+  "v": 3,
+  "assetGroups": {
+    "Backgrounds": {
+      "files": {},
+      "name": "Backgrounds",
+      "order": [
+        "bg-hist-hieroglyphs.jpg",
+        "bg-bio-molecules.jpg",
+        "bg-eng-chalkboard.jpg",
+        "bg-school-lockers.jpg"
+      ],
+      "tile": "l"
+    },
+    "Brandbook": {
+      "files": {
+        "only-school-brandbook.pdf": {
+          "blob": "1c6b0a236349000672bcbb643dc394ef",
+          "name": "only-school-brandbook.pdf",
+          "size": 2165695,
+          "type": "application/pdf"
+        }
+      },
+      "name": "Brandbook",
+      "order": [
+        "only-school-brandbook.pdf",
+        "palette-colors-gradients.png"
+      ],
+      "tile": "l"
+    },
+    "Puzzles": {
+      "files": {},
+      "name": "Puzzles",
+      "order": [
+        "puzzle-yellow.svg",
+        "puzzle-pink.svg",
+        "puzzle-purple.svg",
+        "puzzle-red.svg",
+        "puzzle-blue.svg",
+        "puzzle-light-blue.svg",
+        "puzzle-glass.svg",
+        "puzzle.svg"
+      ],
+      "tile": "s"
+    },
+    "References": {
+      "files": {},
+      "name": "References",
+      "order": [
+        "story-own-01.jpg",
+        "story-own-02.jpg",
+        "story-own-03.jpg",
+        "story-own-04.jpg",
+        "ref-story-gradient-script.jpg",
+        "ref-square-ui-timeline.jpg",
+        "carousel-trig-01.jpg",
+        "carousel-trig-02.jpg",
+        "carousel-trig-03.jpg",
+        "carousel-trig-04.jpg",
+        "post-ref-01.jpg",
+        "post-ref-02.jpg",
+        "post-ref-03.jpg",
+        "post-ref-04.jpg",
+        "post-ref-05.jpg",
+        "post-ref-06.jpg",
+        "post-ref-07.jpg",
+        "post-ref-08.jpg",
+        "post-ref-09.jpg",
+        "yt-ref-01.jpg",
+        "yt-ref-02.jpg",
+        "yt-ref-03.jpg",
+        "yt-ref-04.jpg",
+        "yt-ref-05.jpg",
+        "reels-ref-01.jpg",
+        "reels-ref-02.jpg",
+        "reels-ref-03.jpg",
+        "reels-ref-04.jpg",
+        "live-ref-01.jpg",
+        "live-ref-02.jpg",
+        "live-ref-03.jpg",
+        "live-ref-04.jpg",
+        "live-ref-05.jpg",
+        "live-ref-06.jpg",
+        "live-ref-07.jpg",
+        "live-ref-08.jpg",
+        "live-ref-09.jpg",
+        "live-ref-10.jpg",
+        "live-ref-11.jpg",
+        "live-ref-12.jpg",
+        "live-ref-13.jpg",
+        "live-ref-14.jpg",
+        "live-ref-15.jpg",
+        "live-ref-16.jpg",
+        "live-ref-17.jpg",
+        "live-ref-18.jpg",
+        "live-ref-19.jpg",
+        "live-ref-20.jpg",
+        "post-4x5-01.jpg",
+        "post-4x5-02.jpg",
+        "post-4x5-03.jpg",
+        "post-4x5-04.jpg",
+        "post-4x5-05.jpg",
+        "post-4x5-06.jpg",
+        "post-4x5-07.jpg",
+        "post-4x5-08.jpg",
+        "post-4x5-09.jpg",
+        "post-4x5-10.jpg",
+        "post-4x5-11.jpg",
+        "post-4x5-12.jpg",
+        "post-4x5-13.jpg",
+        "post-4x5-14.jpg",
+        "story-9x16-01.jpg",
+        "story-9x16-02.jpg",
+        "story-9x16-03.jpg",
+        "story-9x16-04.jpg",
+        "story-9x16-05.jpg",
+        "story-9x16-06.jpg",
+        "story-9x16-07.jpg",
+        "story-9x16-08.jpg",
+        "story-9x16-09.jpg",
+        "story-9x16-10.jpg",
+        "story-9x16-11.jpg",
+        "story-9x16-12.jpg",
+        "story-9x16-13.jpg",
+        "story-9x16-14.jpg",
+        "square-1x1-01.jpg",
+        "square-1x1-02.jpg",
+        "square-1x1-03.jpg",
+        "square-1x1-04.jpg",
+        "square-1x1-05.jpg"
+      ]
+    },
+    "Textures": {
+      "files": {},
+      "name": "Textures",
+      "order": [
+        "chalk-dark.jpg",
+        "chalk-green.jpg"
+      ],
+      "tile": "l"
+    },
+    "Works": {
+      "files": {},
+      "name": "Works",
+      "order": [
+        "01-story-grants.jpg",
+        "02-story-dovzhenko.jpg",
+        "03-story-history-first-frame.jpg",
+        "04-story-oun-upa.jpg",
+        "05-story-when-to-start.jpg",
+        "06-story-exhibition-35.jpg",
+        "07-story-english-nmt.jpg",
+        "08-story-personal-plan.jpg",
+        "09-carousel-progress-month.jpg",
+        "10-carousel-trig-formulas.jpg",
+        "11-carousel-rock-paper-scissors.jpg",
+        "12-story-blackout.jpg"
+      ],
+      "tile": "l"
+    },
+    "Logos": {
+      "files": {},
+      "name": "Logos",
+      "order": [
+        "logo-horizontal-orange.svg",
+        "logo-horizontal-orange.png",
+        "logo-horizontal-blue.svg",
+        "logo-horizontal-blue.png",
+        "logo-horizontal-white.svg",
+        "logo-horizontal-white.png",
+        "logo-stacked-orange.svg",
+        "logo-stacked-orange.png",
+        "logo-stacked-blue.svg",
+        "logo-stacked-blue.png",
+        "logo-stacked-white.svg",
+        "logo-stacked-white.png"
+      ],
+      "tile": "m"
+    },
+    "Rubrics": {
+      "files": {},
+      "name": "Rubrics",
+      "order": [
+        "rubric-comment.png",
+        "rubric-comment-plashka.png",
+        "rubric-lifehack.png",
+        "rubric-typical-mistake.png"
+      ],
+      "tile": "l"
+    }
+  },
+  "blobs": {},
+  "createdOnFiles": {
+    "at": "2026-10-10T13:55:00Z",
+    "v": 1
+  },
+  "docs": {
+    "readme": "project/README.md",
+    "sections": [
+      "project/01-foundations.md",
+      "project/02-brand-graphics.md",
+      "project/03-voice.md",
+      "project/04-principles.md",
+      "project/05-formats.md",
+      "project/06-compositions.md",
+      "project/07-assets.md",
+      "project/08-checklist.md",
+      "project/09-components.md",
+      "project/10-rubrics.md"
+    ]
+  },
+  "groups": [
+    "Brandbook",
+    "Logos",
+    "Rubrics",
+    "Works",
+    "Puzzles",
+    "Backgrounds",
+    "Textures",
+    "References"
+  ],
+  "lastChange": {
+    "at": "2026-12-05T14:10:00+02:00",
+    "by": "Настя",
+    "via": "Claude",
+    "note": "Додано скрипт перевірки макета project/tools/os-check.txt (A0–A5 на рендері + накладка сітки) і опис у README; використовується скілом only-school-smm-layout."
+  },
+  "layout": "files",
+  "libraries": [
+    {
+      "global": "React",
+      "name": "react",
+      "version": "18"
+    },
+    {
+      "global": "ReactDOM",
+      "name": "react-dom",
+      "version": "18"
+    }
+  ],
+  "namespace": "OnlySchool",
+  "sections": {},
+  "title": "ONLY SCHOOL SMM"
+}

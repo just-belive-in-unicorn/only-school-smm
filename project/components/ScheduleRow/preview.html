@@ -1,0 +1,11 @@
+<!-- @dsCard group="Елементи" height=190 -->
+<style>
+html,body{margin:0;background:var(--paper-soft);background-image:radial-gradient(rgba(0,0,0,.12) 1.2px,transparent 1.2px);background-size:24px 24px}
+#root{padding:24px}
+#root div[style*="overflow: hidden"]{border-radius:14px;box-shadow:var(--shadow-card)}
+</style>
+<div id="root"></div>
+<script>
+var h=React.createElement,O=window.OnlySchool;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div',{style:{display:'flex',gap:'12px',flexWrap:'wrap'}},h(O.Canvas,{format:'4:5',subject:'brand',bg:'paper',scale:0.32},h('div',{className:'os-layer',style:{top:'160px',display:'flex',flexDirection:'column',gap:'20px'}},['hist','ukr','eng','bio','math'].map(function(s,i){return h(O.ScheduleRow,{key:s,subject:s,title:['Усі ікони та картини на НМТ','Усе про фонетику на НМТ з мови','Уся лексика для НМТ з англійської','Усе про клітину на НМТ з біології','Усі види трикутників на НМТ'][i],time:i%2?'20:00':'18:30'})})))));
+</script>

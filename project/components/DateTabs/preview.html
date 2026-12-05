@@ -1,0 +1,11 @@
+<!-- @dsCard group="Елементи" height=110 -->
+<style>
+html,body{margin:0;background:var(--paper-soft);background-image:radial-gradient(rgba(0,0,0,.12) 1.2px,transparent 1.2px);background-size:24px 24px}
+#root{padding:24px}
+#root div[style*="overflow: hidden"]{border-radius:14px;box-shadow:var(--shadow-card)}
+</style>
+<div id="root"></div>
+<script>
+var h=React.createElement,O=window.OnlySchool;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div',{style:{display:'flex',gap:'12px',flexWrap:'wrap'}},h(O.Canvas,{format:'1:1',subject:'brand',photo:'',scale:0.42},h('div',{style:{position:'absolute',right:'64px',top:0}},h(O.DateTabs,{tabs:[{label:'04.09'},{label:'05.09'},{label:'06.09 – ОСТАННІЙ ДЕНЬ',active:true}]})))));
+</script>

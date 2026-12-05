@@ -1,0 +1,11 @@
+<!-- @dsCard group="Елементи" height=200 -->
+<style>
+html,body{margin:0;background:var(--paper-soft);background-image:radial-gradient(rgba(0,0,0,.12) 1.2px,transparent 1.2px);background-size:24px 24px}
+#root{padding:24px}
+#root div[style*="overflow: hidden"]{border-radius:14px;box-shadow:var(--shadow-card)}
+</style>
+<div id="root"></div>
+<script>
+var h=React.createElement,O=window.OnlySchool;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div',{style:{display:'flex',gap:'12px',flexWrap:'wrap'}},h(O.Canvas,{format:'4:5',subject:'math',bg:'paper',scale:0.32},h('div',{className:'os-layer',style:{top:'200px',display:'flex',flexDirection:'column',gap:'24px'}},h(O.InfoCard,{subject:'math',icon:'1',text:'За 1,5 години вивчимо тему,',highlight:'яка лякає всіх'}),h(O.InfoCard,{subject:'math',icon:'+',text:'Гарантований прогрес',highlight:'+15 балів НМТ'}),h(O.InfoCard,{subject:'math',icon:'★',text:'Шпаргалка та практика',highlight:'для закріплення'})))));
+</script>

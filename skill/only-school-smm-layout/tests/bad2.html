@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><style>
+@font-face{font-family:Druk;src:url(DrukTextLCG-Medium.ttf)}
+@font-face{font-family:Gilroy;src:url(Gilroy-Medium.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#222;display:flex;gap:40px;padding:40px}
+.c{position:relative;width:1080px;height:1350px;overflow:hidden;color:#fff;font-family:Gilroy;background:linear-gradient(to bottom right,#582D52,#3F1E3B)}
+.head{position:absolute;left:0;right:0;top:72px;text-align:center;font:500 32px/1 Gilroy;color:rgba(255,255,255,.6);text-box:trim-both cap alphabetic}
+.zone{position:absolute;left:110px;width:874px;top:166px;bottom:240px;display:flex;flex-direction:column;justify-content:center}
+.title{font:500 96px/.9 Druk;letter-spacing:-.05em;text-transform:uppercase;text-box:trim-both cap alphabetic}
+.cards{margin-top:60px;display:flex;flex-direction:column;gap:24px}
+.card{background:#fff;color:#000;border-radius:24px;padding:60px 48px;font:500 60px/1.15 Gilroy}
+.trans{position:absolute;left:50%;transform:translateX(-50%);bottom:96px}
+.pl{height:72px;padding:.076em 36px 0;display:flex;align-items:center;border-radius:12px;background:rgba(0,0,0,.45);font:500 40px/1 Gilroy;white-space:nowrap}
+</style></head><body>
+<div class="c" id="s1" data-format="carousel" data-w="1080">
+  <div class="head" data-role="fixed">ONLY SCHOOL</div>
+  <div class="zone"><div data-role="group" id="g1">
+    <div class="title" data-role="title">Логарифм добутку<br>не дорівнює сумі</div>
+    <div class="cards" data-role="content">
+      <div class="card">log(xy) = log x + log y</div>
+      <div class="card">log(x + y) так не працює</div>
+    </div></div></div>
+  <div class="trans" data-role="fixed"><div class="pl" data-role="plashka">а тепер головна пастка</div></div>
+</div>
+</body></html>

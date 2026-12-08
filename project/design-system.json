@@ -126,7 +126,9 @@
       "name": "Textures",
       "order": [
         "chalk-dark.jpg",
-        "chalk-green.jpg"
+        "chalk-green.jpg",
+        "ukr-ornament-tile.png",
+        "bg-ukr-ornament.jpg"
       ],
       "tile": "l"
     },

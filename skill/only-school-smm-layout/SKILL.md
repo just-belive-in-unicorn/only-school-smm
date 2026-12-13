@@ -17,6 +17,8 @@ description: Use for any ONLY SCHOOL SMM layout (post, carousel, Live/Design Sto
 
 Шрифти для рендеру: `project/fonts/DrukTextLCG-Medium.ttf`, `Gilroy-Medium.ttf`, `Caveat-Regular.ttf` (`read_file` з `paths`, щоб отримати файли). У GitHub-репозиторії `only-school-smm` вони лежать у тій самій папці `project/fonts/`. Логотип: `project/assets/Logos/`.
 
+**Синхронізація з GitHub (MUST, щоразу).** Перед роботою звір живу систему (хеші `list_files` артефакту) і цей скіл (`SKILL.md`, `scripts/`, `tests/`) з `main` репозиторію `only-school-smm`; правки користувачки, яких немає на GitHub, — коміт і пуш одразу (автор `just-belive-in-unicorn <just-belive-in-unicorn@users.noreply.github.com>`, без Co-Authored-By). Власні зміни системи чи скілу — в артефакт і на GitHub в одній роботі. Різні правки в обох місцях — не затирай, покажи різницю.
+
 ## 2. Задача
 
 Запиши для себе: формат (див. таблицю форматів); предмет (тема кольору); мета; **одне** головне повідомлення; **одна** дія (поле директу, кодове слово, дата) або «дії немає».

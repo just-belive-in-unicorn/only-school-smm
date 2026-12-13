@@ -74,4 +74,4 @@
 
 ## Текстури
 
-Файли `project/assets/Textures/`: `chalk-dark.jpg` (темна крейдова дошка, рекрутинг), `chalk-green.jpg` (зелена дошка, освітні дописи; текст лише світлий). На все полотно; у `Canvas` — `bg="chalk"` / `bg="chalk-green"`.
+Файли `project/assets/Textures/`: `chalk-dark.jpg` (темна крейдова дошка, рекрутинг), `chalk-green.jpg` (зелена дошка, освітні дописи; текст лише світлий). На все полотно; у `Canvas` — `bg="chalk"` / `bg="chalk-green"`. Українська мова: `ukr-ornament-tile.png` (безшовний тайл вишивки в `ukr-main`) і `bg-ukr-ornament.jpg` (готове тло 4:5) — тло предмета; дрібний текст лише на плашці чи затемненні.

@@ -55,6 +55,7 @@ HTML-полотно в розмірі формату, одне полотно = 
 | `plashka` | плашка з текстом (текст має бути по центру) — кожна, включно з плашками-чипами заголовка |
 | `text` | багаторядковий текстовий блок |
 | `fixed` | закріплене біля краю: шапка, перехід, логотип, стікер |
+| `arrow` | стрілка (SVG): A7 — не перетинає й не торкається інших елементів, зазор ≥ 12px |
 | `free` | фото навпроліт, тло, декор — не перевіряється |
 
 На полотні: `data-format` (post · carousel · story · live · square · ad-feed · ad-square · ad-story · yt · reels) і `data-w` (ширина формату). `data-rotated` — повернутий елемент (без перевірки колонок); `data-minimal` на групі — фінальний заклик чи обкладинка (поріг заповнення 40% замість 65%).
@@ -84,7 +85,7 @@ body{background:#222;display:flex;gap:40px;padding:40px}
 <div class="c" id="s1" data-format="carousel" data-w="1080">
   <div class="head" data-role="fixed">ONLY SCHOOL</div>
   <div class="zone"><div data-role="group" id="g1">
-    <div class="title" data-role="title">Логарифм добутку<br>не дорівнює сумі</div>
+    <div class="title" data-role="title"><span style="font-size:96px">Логарифм добутку</span><br><span style="font-size:101px">не дорівнює сумі</span></div>
     <div class="cards" data-role="content">
       <div class="card">log(xy) = log x + log y</div>
       <div class="card">log(x + y) так не працює</div>
@@ -98,7 +99,7 @@ body{background:#222;display:flex;gap:40px;padding:40px}
 ## 6. Рендер і перевірка (MUST перед здачею)
 
 1. Збережи скрипт нижче як `os_check.py` (один раз за сесію). Потрібні `playwright` і `Pillow` (`pip install playwright pillow --break-system-packages`; браузер — `playwright install chromium` або змінна `CHROME` зі шляхом до Chrome).
-2. `python3 os_check.py layout.html --out check` — перевіряє кожне полотно: розмір, поля й сліпі зони (A5), колонки (A1), відстані в головній групі й центрування групи (A0), кратність 12 (A2), центр тексту в плашках за пікселями (A3), рівні рядки (A4), контраст кожного тексту з тим, що під ним, ≥ 4.5:1 (A6; на фото — для будь-якого кегля), заповнення робочої зони. Код виходу 0 — усе ✓.
+2. `python3 os_check.py layout.html --out check` — перевіряє кожне полотно: розмір, поля й сліпі зони (A5), колонки (A1), відстані в головній групі й центрування групи (A0), кратність 12 (A2), центр тексту в плашках за пікселями (A3), рівні рядки (A4; заголовок ≥ 95%), стрілки не заходять на елементи (A7), контраст кожного тексту з тим, що під ним, ≥ 4.5:1 (A6; на фото — для будь-якого кегля), заповнення робочої зони. Код виходу 0 — усе ✓.
 3. Кожен ✗ виправ і запусти знову, поки не буде ✓. Сітку-накладку `check/<кадр>_grid.png` подивись сам (Read): колонки, поля, баланс.
 4. Потім очима — те, чого скрипт не бачить: текст не на обличчях; контраст на стиках (A6 міряє, але кольоровий акцент на строкатому фото перевір ще й очима — не проходить — інша ділянка → тінь тексту → затемнення всього кадру → кольоровий блюр предмета; чорний блюр і плашка-латка — ні); ієрархія (одне головне); жива деталь має функцію; Caveat ≤ 3 слів; одне речення — одна плашка (не дві плашки різних кольорів); капс не в сусідніх рівнях ієрархії (капс-заголовок → підзаголовок / ремарка малими, навіть якщо в брифі вони капсом); тексти з брифу дослівно (крім регістру за цим правилом); пункти рівнів B і C з `08-checklist.md`.
 5. Рендер PNG кожного кадру в точному розмірі формату (Playwright, `device_scale_factor` 1; для YouTube — 2560×1440 або 1280×720).
@@ -121,6 +122,7 @@ body{background:#222;display:flex;gap:40px;padding:40px}
   text      — багаторядковий текстовий блок (перевірка рівних рядків)
   fixed     — закріплений елемент біля краю (шапка, перехід, логотип, стікер)
   free      — не перевіряти (фото навпроліт, тло, декор)
+  arrow     — стрілка (SVG): A7 — не перетинає й не торкається інших елементів, зазор ≥ 12px
 Атрибут data-rotated на елементі вимикає перевірку колонок для нього.
 Атрибут data-minimal на групі (фінальний заклик, обкладинка) знижує поріг заповнення з 2/3 до 40%.
 A6: контраст кожного тексту з тим, що під ним на рендері, — ≥ 4.5:1 по найгірших 5% площі під рядком (на фото й неоднорідному тлі — для будь-якого кегля; 3:1 лише для тексту від 48px на рівному кольорі-токені); тінь тексту враховується, емодзі — ні.
@@ -224,6 +226,40 @@ def plashka_center(png_path, fs, ff):
     cap = next((v for k, v in CAP.items() if k in (ff or '').lower()), .7)
     top = base - cap * fs
     return dict(l=int(xs[0]), r=int(w - 1 - xs[-1]), t=float(top), b=float(h - base))
+
+
+ARROW_GAP = 12
+JS_ARROWS = r"""
+(sel) => {
+  const f = document.querySelector(sel); const fr = f.getBoundingClientRect();
+  const k = fr.width / parseFloat(f.dataset.w || fr.width); const GAP = 12 * k;
+  const arrows = [...f.querySelectorAll('[data-role="arrow"]')];
+  const others = [...f.querySelectorAll('*')].filter(e => {
+    if (arrows.some(a => a.contains(e) || e.contains(a))) return false;
+    if (e.closest('[data-role="free"]') || e.closest('svg')) return false;
+    const cs = getComputedStyle(e); const bg = cs.backgroundColor; const opaque = bg && !/rgba\([^)]*,\s*0\)|transparent/.test(bg);
+    const ownText = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+    return (opaque || ownText) && e.getBoundingClientRect().width > 0;
+  });
+  return arrows.map((a, i) => {
+    const parts = [...a.querySelectorAll('path,line,polyline')].map(p => p.getBoundingClientRect());
+    const hits = [];
+    for (const o of others) {
+      let boxes = [];
+      if ([...o.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && getComputedStyle(o).backgroundColor.match(/rgba\([^)]*,\s*0\)|transparent/)) {
+        const rg = document.createRange(); rg.selectNodeContents(o); boxes = [...rg.getClientRects()];
+      } else boxes = [o.getBoundingClientRect()];
+      let gap = Infinity;
+      for (const p of parts) for (const b of boxes) {
+        const dx = Math.max(b.left - p.right, p.left - b.right, 0), dy = Math.max(b.top - p.bottom, p.top - b.bottom, 0);
+        gap = Math.min(gap, Math.hypot(dx, dy));
+      }
+      if (gap < GAP - 1) hits.push({text: (o.innerText || o.tagName).trim(), gap});
+    }
+    return {name: a.getAttribute('aria-label') || ('#' + (i + 1)), hits};
+  });
+}
+"""
 
 
 MIN_CONTRAST = 4.5
@@ -333,7 +369,7 @@ async def run(path, frame_sel, outdir):
                 # 3. equal lines
                 if e['role'] in ('title', 'text', 'subtitle') and len(e['lines']) > 1:
                     ratio = min(e['lines']) / max(e['lines'])
-                    need = .85 if e['role'] == 'title' else .8
+                    need = .95 if e['role'] == 'title' else .8
                     if ratio < need:
                         issues.append(f"A4 {name}: рядки нерівні (найкоротший {ratio:.0%} від найдовшого, треба ≥ {need:.0%})")
             # 4. group: gaps, centring in the work zone, clearance to fixed elements
@@ -387,6 +423,13 @@ async def run(path, frame_sel, outdir):
                         issues.append(f"A3 плашка «{e['text'][:24]}»: текст не по центру (ліво/право {pad['l']/s:.0f}/{pad['r']/s:.0f}, верх/низ {pad['t']/s:.0f}/{pad['b']/s:.0f})")
                     else:
                         ok.append(f"плашка «{e['text'][:20]}» по центру (±{max(dx,dy):.1f}px)")
+            # 7. arrows: never touch or cross any other element, keep >= 12px clear of it
+            arr = await pg.evaluate(JS_ARROWS, '#' + fr['id'] if not frame_sel else frame_sel)
+            for a in arr:
+                for o in a['hits']:
+                    issues.append(f"A7 стрілка {a['name']} заходить на «{o['text'][:24]}» (зазор {o['gap']/s:.0f}px, треба ≥ {ARROW_GAP}): стрілка не перетинає й не торкається інших елементів")
+                if not a['hits']:
+                    ok.append(f"стрілка {a['name']}: вільна, зазор ≥ {ARROW_GAP}px")
             # 6. contrast of every text over what is really under it (MUST >= 4.5:1, any size)
             texts = await pg.evaluate(JS_TEXTS, '#' + fr['id'] if not frame_sel else frame_sel)
             if texts:

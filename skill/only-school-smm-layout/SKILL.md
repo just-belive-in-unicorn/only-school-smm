@@ -96,9 +96,9 @@ body{background:#222;display:flex;gap:40px;padding:40px}
 ## 6. Рендер і перевірка (MUST перед здачею)
 
 1. Збережи скрипт нижче як `os_check.py` (один раз за сесію). Потрібні `playwright` і `Pillow` (`pip install playwright pillow --break-system-packages`; браузер — `playwright install chromium` або змінна `CHROME` зі шляхом до Chrome).
-2. `python3 os_check.py layout.html --out check` — перевіряє кожне полотно: розмір, поля й сліпі зони (A5), колонки (A1), відстані в головній групі й центрування групи (A0), кратність 12 (A2), центр тексту в плашках за пікселями (A3), рівні рядки (A4), заповнення робочої зони. Код виходу 0 — усе ✓.
+2. `python3 os_check.py layout.html --out check` — перевіряє кожне полотно: розмір, поля й сліпі зони (A5), колонки (A1), відстані в головній групі й центрування групи (A0), кратність 12 (A2), центр тексту в плашках за пікселями (A3), рівні рядки (A4), контраст кожного тексту з тим, що під ним, ≥ 4.5:1 (A6; на фото — для будь-якого кегля), заповнення робочої зони. Код виходу 0 — усе ✓.
 3. Кожен ✗ виправ і запусти знову, поки не буде ✓. Сітку-накладку `check/<кадр>_grid.png` подивись сам (Read): колонки, поля, баланс.
-4. Потім очима — те, чого скрипт не бачить: текст не на обличчях; контраст; ієрархія (одне головне); жива деталь має функцію; Caveat ≤ 3 слів; тексти з брифу дослівно; пункти рівнів B і C з `08-checklist.md`.
+4. Потім очима — те, чого скрипт не бачить: текст не на обличчях; контраст на стиках (A6 міряє, але кольоровий акцент на строкатому фото перевір ще й очима — не проходить, переноси на плашку); ієрархія (одне головне); жива деталь має функцію; Caveat ≤ 3 слів; тексти з брифу дослівно; пункти рівнів B і C з `08-checklist.md`.
 5. Рендер PNG кожного кадру в точному розмірі формату (Playwright, `device_scale_factor` 1; для YouTube — 2560×1440 або 1280×720).
 
 ```python
@@ -121,6 +121,7 @@ body{background:#222;display:flex;gap:40px;padding:40px}
   free      — не перевіряти (фото навпроліт, тло, декор)
 Атрибут data-rotated на елементі вимикає перевірку колонок для нього.
 Атрибут data-minimal на групі (фінальний заклик, обкладинка) знижує поріг заповнення з 2/3 до 40%.
+A6: контраст кожного тексту з тим, що під ним на рендері, — ≥ 4.5:1 по найгірших 5% площі під рядком (на фото й неоднорідному тлі — для будь-якого кегля; 3:1 лише для тексту від 48px на рівному кольорі-токені); тінь тексту враховується, емодзі — ні.
 """
 import argparse, asyncio, json, os, sys
 from statistics import median
@@ -223,6 +224,72 @@ def plashka_center(png_path, fs, ff):
     return dict(l=int(xs[0]), r=int(w - 1 - xs[-1]), t=float(top), b=float(h - base))
 
 
+MIN_CONTRAST = 4.5
+JS_TEXTS = r"""
+(sel) => {
+  const f = document.querySelector(sel); const fr = f.getBoundingClientRect(); const out = [];
+  const walker = document.createTreeWalker(f, NodeFilter.SHOW_TEXT);
+  const seen = new Map();
+  while (walker.nextNode()) {
+    const n = walker.currentNode; const txt = n.textContent.replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\uFE0F\u200D]/gu, '').trim();
+    if (!txt) continue;
+    const el = n.parentElement; if (!el || el.closest('[data-role="free"]')) continue;
+    const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) continue;
+    const rg = document.createRange(); rg.selectNodeContents(n);
+    for (const r of rg.getClientRects()) {
+      if (r.width < 2 || r.height < 2) continue;
+      const key = el; const e = seen.get(key) || {text: '', color: cs.color, fill: cs.webkitTextFillColor, fs: parseFloat(cs.fontSize), rects: []};
+      e.text += txt + ' '; e.rects.push({x: r.left - fr.left, y: r.top - fr.top, r: r.right - fr.left, b: r.bottom - fr.top});
+      seen.set(key, e);
+    }
+  }
+  for (const e of seen.values()) out.push(e);
+  return out;
+}
+"""
+
+
+def _rgba(css):
+    import re
+    m = re.match(r"rgba?\(([^)]+)\)", css or '')
+    if not m:
+        return None
+    v = [float(x) for x in re.split(r"[ ,/]+", m.group(1).strip()) if x]
+    return (v[0], v[1], v[2], v[3] if len(v) > 3 else 1.0)
+
+
+def _lum(rgb):
+    import numpy as np
+    c = np.asarray(rgb, dtype=float) / 255.0
+    c = np.where(c <= 0.03928, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    return c[..., 0] * .2126 + c[..., 1] * .7152 + c[..., 2] * .0722
+
+
+def contrast_of(bg_png, t, s):
+    """Worst-case contrast of a text over the pixels under its line boxes (text hidden, its shadow kept)."""
+    from PIL import Image
+    import numpy as np
+    col = _rgba(t.get('fill')) if (t.get('fill') or '').startswith('rgb') and _rgba(t.get('fill'))[3] > 0 else _rgba(t.get('color'))
+    if not col or col[3] == 0:
+        return None
+    im = np.asarray(Image.open(bg_png).convert('RGB')).astype(float)
+    px = []
+    for r in t['rects']:
+        y0, y1 = int(max(0, r['y'] + (r['b'] - r['y']) * .15)), int(min(im.shape[0], r['b'] - (r['b'] - r['y']) * .15))
+        x0, x1 = int(max(0, r['x'])), int(min(im.shape[1], r['r']))
+        if y1 > y0 and x1 > x0:
+            px.append(im[y0:y1, x0:x1].reshape(-1, 3))
+    if not px:
+        return None
+    bg = np.concatenate(px)
+    a = col[3]
+    fg = np.array(col[:3]) * a + bg * (1 - a)  # semi-transparent text over each pixel
+    lf, lb = _lum(fg), _lum(bg)
+    ratio = (np.maximum(lf, lb) + .05) / (np.minimum(lf, lb) + .05)
+    flat = float(bg.std(axis=0).max()) < 6  # a flat brand colour, not a photo
+    return float(np.percentile(ratio, 5)), flat  # the worst 5% of the area under the text decides
+
+
 async def run(path, frame_sel, outdir):
     from playwright.async_api import async_playwright
     os.makedirs(outdir, exist_ok=True)
@@ -318,6 +385,26 @@ async def run(path, frame_sel, outdir):
                         issues.append(f"A3 плашка «{e['text'][:24]}»: текст не по центру (ліво/право {pad['l']/s:.0f}/{pad['r']/s:.0f}, верх/низ {pad['t']/s:.0f}/{pad['b']/s:.0f})")
                     else:
                         ok.append(f"плашка «{e['text'][:20]}» по центру (±{max(dx,dy):.1f}px)")
+            # 6. contrast of every text over what is really under it (MUST >= 4.5:1, any size)
+            texts = await pg.evaluate(JS_TEXTS, '#' + fr['id'] if not frame_sel else frame_sel)
+            if texts:
+                bgshot = os.path.join(outdir, f"{fr['id']}_bg.png")
+                await pg.add_style_tag(content='[data-format] *{color:transparent!important;-webkit-text-fill-color:transparent!important;caret-color:transparent!important}')
+                await pg.wait_for_timeout(50)
+                await pg.locator('#' + fr['id'] if not frame_sel else frame_sel).screenshot(path=bgshot)
+                await pg.evaluate("document.querySelectorAll('style').forEach(s=>{if(s.textContent.includes('-webkit-text-fill-color:transparent!important'))s.remove()})")
+                lows = []
+                for t in texts:
+                    res = contrast_of(bgshot, t, s)
+                    if res is None:
+                        continue
+                    cr, flat = res
+                    lows.append(cr)
+                    need = 3.0 if (flat and t['fs'] >= 48 * s) else MIN_CONTRAST  # 3:1 only for big text on a flat token colour
+                    if cr < need:
+                        issues.append(f"A6 контраст «{t['text'][:24]}» = {cr:.1f}:1, треба ≥ {need}:1 ({'рівний колір' if flat else 'фото / неоднорідне тло'}, по найгіршій ділянці під текстом)")
+                if lows:
+                    ok.append(f"контраст тексту: мінімум {min(lows):.1f}:1 ({len(lows)} текстів)")
             # overlay with grid
             over = os.path.join(outdir, f"{fr['id']}_grid.png")
             await pg.evaluate("""([sel, L, R, safe]) => {
@@ -355,7 +442,6 @@ def main():
 
 if __name__ == '__main__':
     main()
-
 ```
 
 ## 7. Здача

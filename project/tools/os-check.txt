@@ -65,7 +65,8 @@ JS_COLLECT = r"""
               box: rel(e.getBoundingClientRect()), lines: lines(e),
               inGroup: parentGroup && parentGroup !== e ? parentGroup.id || null : null,
               text: (e.innerText || '').trim().slice(0, 40),
-              fs: parseFloat(getComputedStyle(e).fontSize), ff: getComputedStyle(e).fontFamily};
+              fs: parseFloat(getComputedStyle(e).fontSize), ff: getComputedStyle(e).fontFamily,
+              rad: Math.min(parseFloat(getComputedStyle(e).borderTopLeftRadius) || 0, e.getBoundingClientRect().height / 2)};
     });
     // children of each group in order
     const groups = [...f.querySelectorAll('[data-role="group"]')].map(g => ({
@@ -95,7 +96,7 @@ def near(v, arr, tol):
 CAP = {"druk": .744, "gilroy": .70, "caveat": .60}
 
 
-def plashka_center(png_path, fs, ff):
+def plashka_center(png_path, fs, ff, rad=0):
     """Paddings (l, r, t, b) from the plashka box to its text: left/right by ink, top = cap height above the baseline (system rule: caps are centred), bottom = baseline."""
     from PIL import Image
     import numpy as np
@@ -108,6 +109,9 @@ def plashka_center(png_path, fs, ff):
     m = diff > 90
     # ignore outer 3px (anti-aliased border / radius)
     m[:3, :] = m[-3:, :] = False; m[:, :3] = m[:, -3:] = False
+    cut = int(rad * .6)  # rounded corners of a pill: the photo / background shows there, not text
+    if cut > 3:
+        m[:, :cut] = False; m[:, -cut:] = False
     rows = m.sum(1); colsum = m.sum(0)
     ys = np.where(rows > 0)[0]; xs = np.where(colsum > 0)[0]
     if len(ys) == 0:
@@ -309,7 +313,7 @@ async def run(path, frame_sel, outdir):
                     continue
                 shot = os.path.join(outdir, f"{fr['id']}_{e['id']}.png")
                 await pg.locator('#' + e['id']).screenshot(path=shot)
-                pad = plashka_center(shot, e['fs'], e['ff'])
+                pad = plashka_center(shot, e['fs'], e['ff'], e.get('rad', 0) * s)
                 if pad:
                     dx, dy = abs(pad['l'] - pad['r']) / s, abs(pad['t'] - pad['b']) / s
                     if dx > TOL or dy > TOL:

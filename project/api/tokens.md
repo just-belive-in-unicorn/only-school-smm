@@ -112,7 +112,7 @@ font-family: var(--font-display);   /* the family alone */
 | style | CSS | size / line | weight | family | usage |
 | --- | --- | --- | --- | --- | --- |
 | `display-xl` | `.display-xl`, `--text-display-xl` | 200px / 0.9 | 500 | `display` | Роль Display. Квадрат 1:1 і постер-допис 4:5: 2–3 слова на весь екран. Завжди великими. |
-| `display-l` | `.display-l`, `--text-display-l` | 150px / 0.9 | 500 | `display` | Роль Display. Головний заголовок допису 4:5, 2–3 рядки. |
+| `display-l` | `.display-l`, `--text-display-l` | 150px / 0.9 | 500 | `display` | Роль Display. Головний заголовок допису 4:5, 2 рядки (3 — виняток). |
 | `display-m` | `.display-m`, `--text-display-m` | 110px / 0.9 | 500 | `display` | Роль Headline. Заголовок сторіс 9:16 і довші заголовки 4:5 (до 6 слів). |
 | `display-s` | `.display-s`, `--text-display-s` | 72px / 0.92 | 500 | `display` | Роль Headline. Підзаголовок / дефіцит під кнопкою, бігучий рядок. |
 | `title-black` | `.title-black`, `--text-title-black` | 64px / 1.05 | 900 | `sans` | Роль Title. Іноді — великі слова Gilroy Black (цифра, коротке гасло, «ЯК ПРИЄДНАТИСЯ?»). Не для абзаців. Основний заголовок бренду — Druk. |

@@ -66,6 +66,8 @@ JS_COLLECT = r"""
               inGroup: parentGroup && parentGroup !== e ? parentGroup.id || null : null,
               text: (e.innerText || '').trim().slice(0, 40),
               fs: parseFloat(getComputedStyle(e).fontSize), ff: getComputedStyle(e).fontFamily,
+              sizes: new Set([e, ...e.querySelectorAll('*')].filter(x => [...x.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).map(x => getComputedStyle(x).fontSize)).size,
+              mixed: new Set([...e.children].map(c => getComputedStyle(c).fontSize)).size > 1,
               rad: Math.min(parseFloat(getComputedStyle(e).borderTopLeftRadius) || 0, e.getBoundingClientRect().height / 2)};
     });
     // children of each group in order
@@ -264,7 +266,9 @@ async def run(path, frame_sel, outdir):
                     if not sym and not (near(bx['x'], L, T) and near(bx['r'], R, T)):
                         issues.append(f"A1 {name}: краї {bx['x']/s:.0f}…{bx['r']/s:.0f} не на колонках і блок не по центру")
                 # 3. equal lines
-                if e['role'] in ('title', 'text', 'subtitle') and len(e['lines']) > 1:
+                if e['role'] == 'title' and e.get('sizes', 1) > 2:
+                    issues.append(f"A4 {name}: у заголовку {e['sizes']} різні кеглі, максимум 2 — рівність рядків добирай розбиттям рядків")
+                if e['role'] in ('title', 'text', 'subtitle') and len(e['lines']) > 1 and not (e.get('mixed') and e['role'] != 'title'):  # different sizes = different elements (titles still must be equal)
                     ratio = min(e['lines']) / max(e['lines'])
                     need = .95 if e['role'] == 'title' else .8
                     if ratio < need:
@@ -278,8 +282,8 @@ async def run(path, frame_sel, outdir):
                 kids = g['kids']
                 for a, c in zip(kids, kids[1:]):
                     gap = (c['box']['y'] - a['box']['b']) / s
-                    if a['role'] == 'title' and c['role'] == 'subtitle':
-                        want = SUB_GAP
+                    if (a['role'], c['role']) in (('title', 'subtitle'), ('subtitle', 'title')):
+                        want = SUB_GAP  # subtitle under the title, or a lead-in line above it (СД8)
                     elif a['role'] in ('title', 'subtitle'):
                         want = TITLE_GAP
                     else:

@@ -2,7 +2,7 @@
 
 Джерело правил для всіх SMM-макетів ONLY SCHOOL: дописи й каруселі 4:5, Live / Design Stories, обкладинки Reels / TikTok і YouTube, рекламні креативи, картинки для Telegram.
 
-Репозиторій — повна копія дизайн-системи «ONLY SCHOOL SMM» з Claude (артефакт `269f1b4d-27fb-4931-89b9-4f07c78381c5`) станом на 05.12.2026, включно зі шрифтами, плюс скіл для агентів. Приватний: шрифти Druk і Gilroy ліцензовані лише для команди.
+Візуальна версія системи в Claude: https://claude.ai/artifact/5mcR9jmrbouNgf4zWFSCRa
 
 ## Структура
 
@@ -17,13 +17,3 @@
 | `project/fonts/` | усі шрифти системи: Druk Text LCG, Gilroy, Caveat |
 | `project/tools/os-check.txt` | скрипт автоматичної перевірки макета (Python) |
 | `skill/only-school-smm-layout/` | скіл для Claude: як вести макет від брифу до здачі |
-
-## Як дати це своєму Claude-агенту
-
-1. Дай агенту посилання на цей репозиторій і попроси прочитати `project/README.md`, `project/06-compositions.md`, `project/05-formats.md` перед будь-яким макетом.
-2. Скіл: завантаж папку `skill/only-school-smm-layout/` як скіл у Claude (Settings › Capabilities › Skills) або просто дай агенту прочитати `SKILL.md`.
-3. Репозиторій приватний: щоб агент колеги мав доступ, додайте колегу в Settings › Collaborators.
-
-## Головне правило
-
-Заголовок і зміст — одна група: заголовок → 60px → зміст; група по центру робочої зони. Деталі — `project/01-foundations.md`, розділ «Головна група».

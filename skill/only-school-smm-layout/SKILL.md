@@ -61,7 +61,7 @@ HTML-полотно в розмірі формату, одне полотно = 
 На полотні: `data-format` (post · carousel · story · live · square · ad-feed · ad-square · ad-story · yt · reels) і `data-w` (ширина формату). `data-rotated` — повернутий елемент (без перевірки колонок); `data-minimal` на групі — фінальний заклик чи обкладинка (поріг заповнення 40% замість 65%).
 
 Головні правила верстки (повністю — у системі):
-- **Головна група:** заголовок → 60px → зміст (підводка під заголовком — 36, над заголовком — 48 від її базової лінії); група по центру робочої зони; робоча зона = поля формату мінус закріплені елементи й 72px від кожного.
+- **Головна група:** заголовок → 60px → зміст (підводка — 36 видимих, однаково над і під заголовком; підводка над заголовком — на 0,2 її кегля більше від базової лінії (виносні): 44 для 40px); група по центру робочої зони; робоча зона = поля формату мінус закріплені елементи й 72px від кожного.
 - Краї блоків — на колонках сітки або симетрично відносно осі; відстані кратні 12; текст у плашках по центру (Gilroy — `padding-top: 0.076em`); рядки в блоці рівні.
 - Жирного Gilroy немає (лише Medium); Caveat — не більше 2–3 слів; дудлів немає; стрілки — тонкі SVG 2.5px; градієнти — лише з токенів `gradient` свого предмета; без свайпів і нумерації; без крапок на тлі.
 
@@ -99,7 +99,7 @@ body{background:#222;display:flex;gap:40px;padding:40px}
 ## 6. Рендер і перевірка (MUST перед здачею)
 
 1. Збережи скрипт нижче як `os_check.py` (один раз за сесію). Потрібні `playwright` і `Pillow` (`pip install playwright pillow --break-system-packages`; браузер — `playwright install chromium` або змінна `CHROME` зі шляхом до Chrome).
-2. `python3 os_check.py layout.html --out check` — перевіряє кожне полотно: розмір полотна; поля й сліпі зони (A5); колонки — краї на колонках або блок симетричний (A1); головна група — заголовок → 60 → зміст, заголовок → підводка 36, підводка над заголовком → 48 від її базової лінії, ≥ 72 до закріплених, центр робочої зони й заповнення ≥ 65% (з `data-minimal` — 40%) (A0; для Live центр і заповнення не перевіряються — групу ставить фото); кратність 12 відстаней у групі (A2); центр тексту в плашках за пікселями ±2px, разом із пілюлями (A3); рівні рядки — заголовок ≥ 95%, текст і підводка ≥ 80%, у заголовку не більше 2 кеглів (A4); контраст кожного тексту з тим, що під ним, ≥ 4.5:1 по найгіршій ділянці, 3:1 лише для тексту від 48px на рівному кольорі (A6); стрілки не перетинають і не торкаються інших елементів, зазор ≥ 12px (A7). Код виходу 0 — усе ✓.
+2. `python3 os_check.py layout.html --out check` — перевіряє кожне полотно: розмір полотна; поля й сліпі зони (A5); колонки — краї на колонках або блок симетричний (A1); головна група — заголовок → 60 → зміст, заголовок ↔ підводка 36 видимих зверху й знизу (підводка над заголовком — на 0,2 її кегля більше від базової лінії (виносні): 44 для 40px), ≥ 72 до закріплених, центр робочої зони й заповнення ≥ 65% (з `data-minimal` — 40%) (A0; для Live центр і заповнення не перевіряються — групу ставить фото); кратність 12 відстаней у групі (A2); центр тексту в плашках за пікселями ±2px, разом із пілюлями (A3); рівні рядки — заголовок ≥ 95%, текст і підводка ≥ 80%, у заголовку не більше 2 кеглів (A4); контраст кожного тексту з тим, що під ним, ≥ 4.5:1 по найгіршій ділянці, 3:1 лише для тексту від 48px на рівному кольорі (A6); стрілки не перетинають і не торкаються інших елементів, зазор ≥ 12px (A7). Код виходу 0 — усе ✓.
 3. Кожен ✗ виправ і запусти знову, поки не буде ✓. Сітку-накладку `check/<кадр>_grid.png` подивись сам (Read): колонки, поля, баланс.
 4. Потім очима — те, чого скрипт не бачить: текст у Gilroy починається з малої літери (крім власних назв, абревіатур і дослівних цитат); текст не на обличчях; контраст на стиках (A6 міряє, але кольоровий акцент на строкатому фото перевір ще й очима — не проходить — інша ділянка → тінь тексту → затемнення всього кадру (від 20% до 50%, найменше, що проходить A6) → лише потім кольоровий блюр предмета; чорний блюр і плашка-латка — ні); ієрархія (одне головне); жива деталь має функцію; Caveat ≤ 3 слів; одне речення — одна плашка (не дві плашки різних кольорів); капс не в сусідніх рівнях ієрархії (капс-заголовок → підзаголовок / ремарка малими, навіть якщо в брифі вони капсом); тексти з брифу дослівно (крім регістру за цим правилом); пункти рівнів B і C з `08-checklist.md`.
 5. Рендер PNG кожного кадру в точному розмірі формату (Playwright, `device_scale_factor` 1; для YouTube — 2560×1440 або 1280×720).
@@ -125,9 +125,9 @@ body{background:#222;display:flex;gap:40px;padding:40px}
   arrow     — стрілка (SVG): A7 — не перетинає й не торкається інших елементів, зазор ≥ 12px
 Атрибут data-rotated на елементі вимикає перевірку колонок для нього.
 Атрибут data-minimal на групі (фінальний заклик, обкладинка) знижує поріг заповнення з 2/3 до 40%.
-Перевірки: A5 поля й сліпі зони · A1 колонки · A0 група (60 / 36 або 48 / 72, центр і заповнення; Live — без центру й заповнення) ·
+Перевірки: A5 поля й сліпі зони · A1 колонки · A0 група (60 / 36 видимих / 72, центр і заповнення; Live — без центру й заповнення) ·
 A2 кратність 12 · A3 центр тексту в плашці (пілюлі — без кутів) · A4 рівні рядки (заголовок ≥ 95%, текст ≥ 80%, ≤ 2 кеглі в заголовку) ·
-A7 стрілки з зазором ≥ 12px.
+A7 стрілки з зазором ≥ 12px · A8 сторіс: без перепадів ширини рядків, один кегль заголовка в серії · A9 сторіс: сусідні тексти не відрізняються лише розміром.
 A6: контраст кожного тексту з тим, що під ним на рендері, — ≥ 4.5:1 по найгірших 5% площі під рядком (на фото й неоднорідному тлі — для будь-якого кегля; 3:1 лише для тексту від 48px на рівному кольорі-токені); тінь тексту враховується, емодзі — ні.
 """
 import argparse, asyncio, json, os, sys
@@ -147,7 +147,9 @@ FORMATS = {
     'yt':        dict(w=1280, h=720,  top=72,  bottom=72,  side=88,  cols=12, gut=24),
 }
 TOL = 2
-TITLE_GAP, SUB_GAP, LEAD_GAP, CLEAR = 60, 36, 48, 72
+TITLE_GAP, SUB_GAP, CLEAR = 60, 36, 72
+DESC = .2  # Gilroy descenders: a lead-in above the title sits SUB_GAP + DESC * its size away from its baseline, so the visible gap equals the one under the title
+STORY = ('live', 'story')
 
 JS_COLLECT = r"""
 (sel) => {
@@ -157,8 +159,13 @@ JS_COLLECT = r"""
     const k = fr.width / parseFloat(f.dataset.w || fr.width);
     const rel = r => ({x: (r.left - fr.left), y: (r.top - fr.top), r: (r.right - fr.left), b: (r.bottom - fr.top)});
     const lines = el => {
-      const rg = document.createRange(); rg.selectNodeContents(el);
-      const rs = [...rg.getClientRects()].filter(r => r.width > 2 && r.height > 2);
+      // text nodes only: a Range over the element also returns the boxes of block children, stretched to the container
+      const rs = [], tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      while (tw.nextNode()) {
+        if (!tw.currentNode.textContent.trim()) continue;
+        const rg = document.createRange(); rg.selectNodeContents(tw.currentNode);
+        rs.push(...[...rg.getClientRects()].filter(r => r.width > 2 && r.height > 2));
+      }
       // merge rects on the same line
       const L = [];
       for (const r of rs) {
@@ -175,7 +182,10 @@ JS_COLLECT = r"""
               box: rel(e.getBoundingClientRect()), lines: lines(e),
               inGroup: parentGroup && parentGroup !== e ? parentGroup.id || null : null,
               text: (e.innerText || '').trim().slice(0, 40),
-              fs: parseFloat(getComputedStyle(e).fontSize), ff: getComputedStyle(e).fontFamily,
+              fs: parseFloat(getComputedStyle(e).fontSize), ff: getComputedStyle(e).fontFamily, color: getComputedStyle(e).color,
+              tfs: Math.max(0, ...[e, ...e.querySelectorAll('*')].filter(x => [...x.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).map(x => parseFloat(getComputedStyle(x).fontSize))),
+              tff: [e, ...e.querySelectorAll('*')].filter(x => [...x.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).map(x => getComputedStyle(x).fontFamily),
+              fss: [...new Set([e, ...e.querySelectorAll('*')].filter(x => [...x.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).map(x => parseFloat(getComputedStyle(x).fontSize)))],
               sizes: new Set([e, ...e.querySelectorAll('*')].filter(x => [...x.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).map(x => getComputedStyle(x).fontSize)).size,
               mixed: new Set([...e.children].map(c => getComputedStyle(c).fontSize)).size > 1,
               rad: Math.min(parseFloat(getComputedStyle(e).borderTopLeftRadius) || 0, e.getBoundingClientRect().height / 2)};
@@ -381,7 +391,8 @@ async def run(path, frame_sel, outdir):
                 if e['role'] in ('title', 'text', 'subtitle') and len(e['lines']) > 1 and not (e.get('mixed') and e['role'] != 'title'):  # different sizes = different elements (titles still must be equal)
                     ratio = min(e['lines']) / max(e['lines'])
                     need = .95 if e['role'] == 'title' else .8
-                    if ratio < need:
+                    grows = fr['format'] in STORY and e['role'] != 'title' and e['lines'] == sorted(e['lines'])  # each line longer than the one above: a valid shape
+                    if ratio < need and not grows:
                         issues.append(f"A4 {name}: рядки нерівні (найкоротший {ratio:.0%} від найдовшого, треба ≥ {need:.0%})")
             # 4. group: gaps, centring in the work zone, clearance to fixed elements
             fixed = [e['box'] for e in fr['els'] if e['role'] == 'fixed']
@@ -395,7 +406,9 @@ async def run(path, frame_sel, outdir):
                     if (a['role'], c['role']) == ('title', 'subtitle'):
                         want = SUB_GAP
                     elif (a['role'], c['role']) == ('subtitle', 'title'):
-                        want = LEAD_GAP  # lead-in above the title (СД8): 48 from its baseline = 36 visible under descenders
+                        want = round(SUB_GAP + DESC * byid[a['id']]['tfs'] / s)
+                    elif c['role'] == 'plashka' and fr['format'] in STORY and byid[c['id']]['rotated']:
+                        ok.append('плашка торкається заголовка: перевір очима, що захід ≤ 12px і літери читаються'); continue
                     elif a['role'] in ('title', 'subtitle'):
                         want = TITLE_GAP
                     else:
@@ -404,6 +417,21 @@ async def run(path, frame_sel, outdir):
                         issues.append(f"A0 відстань {a['role']} → {c['role'] or 'зміст'} = {gap:.0f}, треба {want}")
                     elif want is None and abs(gap / 12 - round(gap / 12)) * 12 > TOL:
                         issues.append(f"A2 відстань між елементами групи {gap:.0f} не кратна 12")
+                if fr['format'] in STORY:
+                    rows = []
+                    for c in kids:
+                        el = byid.get(c['id'], {})
+                        if c['role'] in ('title', 'subtitle', 'text'):
+                            rows += el.get('lines', [])
+                        elif c['role'] == 'plashka':
+                            rows.append(c['box']['r'] - c['box']['x'])
+                    dips = [i for i in range(1, len(rows) - 1) if rows[i] < .9 * max(rows[:i]) and max(rows[i + 1:]) > 1.1 * rows[i]]
+                    if len(rows) > 3 and dips:
+                        issues.append(f"A8 перепади ширини рядків ({' → '.join(f'{r/s:.0f}' for r in rows)}): кожен наступний трохи довший, або всі майже рівні, або рядків лише три")
+                    for a, c in zip(kids, kids[1:]):
+                        x, y = byid.get(a['id']), byid.get(c['id'])
+                        if x and y and {x['role'], y['role']} <= {'subtitle', 'text'} and x['ff'] == y['ff'] and x['color'] == y['color'] and abs(x['fs'] - y['fs']) > .5:
+                            issues.append(f"A9 «{x['text'][:20]}» і «{y['text'][:20]}» відрізняються лише розміром: винеси одне на плашку чи в UI-елемент")
                 top_lim, bot_lim = safe['y'], safe['b']
                 for fx in fixed:
                     if fx['b'] <= gb['y']:
@@ -425,7 +453,7 @@ async def run(path, frame_sel, outdir):
                 ok.append(f"група: {fill:.0%} висоти робочої зони, порожнеча {above:.0f} / {below:.0f}")
             # 5. plashka centring (pixels)
             for e in fr['els']:
-                if e['role'] != 'plashka':
+                if e['role'] != 'plashka' or e['rotated']:  # a rotated plashka: check centring by eye
                     continue
                 shot = os.path.join(outdir, f"{fr['id']}_{e['id']}.png")
                 await pg.locator('#' + e['id']).screenshot(path=shot)
@@ -477,6 +505,13 @@ async def run(path, frame_sel, outdir):
             await pg.locator('#' + fr['id'] if not frame_sel else frame_sel).screenshot(path=over)
             await pg.evaluate("document.getElementById('oschk_overlay').remove()")
             report.append({'frame': fr['id'], 'format': fr['format'], 'pass': not issues, 'issues': issues, 'ok': ok, 'overlay': over})
+        # 8. one title size across a series of stories
+        sizes = [(fr['id'], {round(v / (fr['w'] / 1080)) for v in e['fss']}) for fr in frames if fr['format'] in STORY for e in fr['els'] if e['role'] == 'title' and 'druk' in ''.join(e['tff']).lower()]
+        if len(sizes) > 1 and not set.intersection(*[v for _, v in sizes]):
+            txt = 'A8 кегль заголовка в серії різний: ' + ', '.join(f"{i} {'/'.join(map(str, sorted(v)))}" for i, v in sizes)
+            for r in report:
+                if r.get('format') in STORY and r['frame'] == sizes[0][0]:
+                    r['issues'].append(txt); r['pass'] = False
         await b.close()
     return report
 

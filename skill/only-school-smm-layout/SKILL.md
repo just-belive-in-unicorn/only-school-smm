@@ -15,7 +15,7 @@ description: Use for any ONLY SCHOOL SMM layout (post, carousel, Live/Design Sto
 
 Обовʼязково: `project/README.md` (найважливіші правила, протокол), `project/06-compositions.md` (каталог композицій), `project/05-formats.md` (сітки й сліпі зони формату). За потреби: `01-foundations.md` (колір, типографіка, головна група), `09-components.md`, `10-rubrics.md`, `02-brand-graphics.md` (логотип), `03-voice.md`, `08-checklist.md`, `tokens.json`. Перед першим макетом формату відкрий 1–2 еталони цього формату з `project/assets/References/` (`post-ref-*`, `yt-ref-*`, `reels-ref-*`, `live-ref-*`, `carousel-trig-*`, `story-own-*`) і `project/assets/Works/`.
 
-Шрифти для рендеру: `project/fonts/DrukTextLCG-Medium.ttf`, `Gilroy-Medium.ttf`, `Caveat-Regular.ttf` (`read_file` з `paths`, щоб отримати файли). У GitHub-репозиторії `only-school-smm` вони лежать у тій самій папці `project/fonts/`. Логотип: `project/assets/Logos/`.
+Шрифти для рендеру: `project/fonts/DrukTextLCG-Medium.ttf`, `Gilroy-Medium.ttf`, `Gilroy-Regular.ttf` (сторіс), `Caveat-Regular.ttf` (`read_file` з `paths`, щоб отримати файли). У GitHub-репозиторії `only-school-smm` вони лежать у тій самій папці `project/fonts/`. Логотип: `project/assets/Logos/`.
 
 **Синхронізація з GitHub (MUST, щоразу).** Перед роботою звір живу систему (хеші `list_files` артефакту) і цей скіл (`SKILL.md`, `scripts/`, `tests/`) з `main` репозиторію `only-school-smm`; правки користувачки, яких немає на GitHub, — коміт і пуш одразу (автор `just-belive-in-unicorn <just-belive-in-unicorn@users.noreply.github.com>`, без Co-Authored-By). Власні зміни системи чи скілу — в артефакт і на GitHub в одній роботі. Різні правки в обох місцях — не затирай, покажи різницю.
 
@@ -62,8 +62,8 @@ HTML-полотно в розмірі формату, одне полотно = 
 
 Головні правила верстки (повністю — у системі):
 - **Головна група:** заголовок → 60px → зміст (підводка — 36 видимих, однаково над і під заголовком; підводка над заголовком — на 0,2 її кегля більше від базової лінії (виносні): 44 для 40px); група по центру робочої зони; робоча зона = поля формату мінус закріплені елементи й 72px від кожного.
-- Краї блоків — на колонках сітки або симетрично відносно осі; відстані кратні 12; текст у плашках по центру (Gilroy — `padding-top: 0.076em`); рядки в блоці рівні.
-- Жирного Gilroy немає (лише Medium); Caveat — не більше 2–3 слів; дудлів немає; стрілки — тонкі SVG 2.5px; градієнти — лише з токенів `gradient` свого предмета; без свайпів і нумерації; без крапок на тлі.
+- Краї блоків — на колонках сітки або симетрично відносно осі; відстані кратні 12; текст у плашках по центру (Gilroy — `padding-top: 0.076em`; малі літери на плашці в сторіс — `0.056em`); рядки в блоці рівні.
+- Жирного Gilroy немає (Medium, у сторіс — Regular); Caveat — не більше 2–3 слів; дудлів немає; стрілки — тонкі SVG 2.5px; градієнти — лише з токенів `gradient` свого предмета; без свайпів і нумерації; без крапок на тлі.
 
 Мінімальний приклад полотна (допис-карусель, П-С1):
 
@@ -126,8 +126,8 @@ body{background:#222;display:flex;gap:40px;padding:40px}
 Атрибут data-rotated на елементі вимикає перевірку колонок для нього.
 Атрибут data-minimal на групі (фінальний заклик, обкладинка) знижує поріг заповнення з 2/3 до 40%.
 Перевірки: A5 поля й сліпі зони · A1 колонки · A0 група (60 / 36 видимих / 72, центр і заповнення; Live — без центру й заповнення) ·
-A2 кратність 12 · A3 центр тексту в плашці (пілюлі — без кутів) · A4 рівні рядки (заголовок ≥ 95%, текст ≥ 80%, ≤ 2 кеглі в заголовку) ·
-A7 стрілки з зазором ≥ 12px · A8 сторіс: без перепадів ширини рядків, один кегль заголовка в серії · A9 сторіс: сусідні тексти не відрізняються лише розміром.
+A2 кратність 12 · A3 центр тексту в плашці (пілюлі — без кутів; малі літери в сторіс — за висотою малих) · A4 рівні рядки (заголовок ≥ 95%, текст ≥ 80%, ≤ 2 кеглі в заголовку) ·
+A7 стрілки з зазором ≥ 12px · A8 сторіс: без перепадів ширини рядків, плашок і карток, один кегль заголовка в серії · A9 сторіс: сусідні тексти не відрізняються лише розміром.
 A6: контраст кожного тексту з тим, що під ним на рендері, — ≥ 4.5:1 по найгірших 5% площі під рядком (на фото й неоднорідному тлі — для будь-якого кегля; 3:1 лише для тексту від 48px на рівному кольорі-токені); тінь тексту враховується, емодзі — ні.
 """
 import argparse, asyncio, json, os, sys
@@ -150,6 +150,7 @@ TOL = 2
 TITLE_GAP, SUB_GAP, CLEAR = 60, 36, 72
 DESC = .2  # Gilroy descenders: a lead-in above the title sits SUB_GAP + DESC * its size away from its baseline, so the visible gap equals the one under the title
 STORY = ('live', 'story')
+LOW = .6  # lowercase line on a story plashka: centred between the x-height (.5) and cap height (.7), otherwise it looks too low
 
 JS_COLLECT = r"""
 (sel) => {
@@ -218,7 +219,7 @@ def near(v, arr, tol):
 CAP = {"druk": .744, "gilroy": .70, "caveat": .60}
 
 
-def plashka_center(png_path, fs, ff, rad=0):
+def plashka_center(png_path, fs, ff, rad=0, cap=None):
     """Paddings (l, r, t, b) from the plashka box to its text: left/right by ink, top = cap height above the baseline (system rule: caps are centred), bottom = baseline."""
     from PIL import Image
     import numpy as np
@@ -242,7 +243,7 @@ def plashka_center(png_path, fs, ff, rad=0):
     med = median([r for r in rows if r > 0])
     body = [y for y in ys if rows[y] >= .35 * med]
     base = body[-1] + 1
-    cap = next((v for k, v in CAP.items() if k in (ff or '').lower()), .7)
+    cap = cap or next((v for k, v in CAP.items() if k in (ff or '').lower()), .7)
     top = base - cap * fs
     return dict(l=int(xs[0]), r=int(w - 1 - xs[-1]), t=float(top), b=float(h - base))
 
@@ -403,6 +404,17 @@ async def run(path, frame_sel, outdir):
                 kids = g['kids']
                 for a, c in zip(kids, kids[1:]):
                     gap = (c['box']['y'] - a['box']['b']) / s
+                    if fr['format'] in STORY and c['role'] == 'plashka' and a['role'] in ('title', 'subtitle') and not byid[c['id']]['rotated']:
+                        # a subtitle on a plashka: count to its letters, not to the plashka edge
+                        el = byid[c['id']]
+                        shot = os.path.join(outdir, f"{fr['id']}_{el['id']}.png")
+                        await pg.locator('#' + el['id']).screenshot(path=shot)
+                        pad = plashka_center(shot, el['tfs'], (el['tff'] or [''])[0], el.get('rad', 0) * s)
+                        if pad:
+                            gap += pad['t'] / s
+                            if abs(gap - SUB_GAP) > TOL:
+                                issues.append(f"A0 відстань {a['role']} → текст на плашці = {gap:.0f}, треба {SUB_GAP} (до літер, край плашки не рахуємо)")
+                        continue
                     if (a['role'], c['role']) == ('title', 'subtitle'):
                         want = SUB_GAP
                     elif (a['role'], c['role']) == ('subtitle', 'title'):
@@ -423,11 +435,13 @@ async def run(path, frame_sel, outdir):
                         el = byid.get(c['id'], {})
                         if c['role'] in ('title', 'subtitle', 'text'):
                             rows += el.get('lines', [])
-                        elif c['role'] == 'plashka':
+                        elif c['role'] not in ('free', 'arrow'):
                             rows.append(c['box']['r'] - c['box']['x'])
                     dips = [i for i in range(1, len(rows) - 1) if rows[i] < .9 * max(rows[:i]) and max(rows[i + 1:]) > 1.1 * rows[i]]
-                    if len(rows) > 3 and dips:
-                        issues.append(f"A8 перепади ширини рядків ({' → '.join(f'{r/s:.0f}' for r in rows)}): кожен наступний трохи довший, або всі майже рівні, або рядків лише три")
+                    if len(rows) <= 3:  # three lines may dip a little, but not by a third
+                        dips = [i for i in dips if rows[i] < .67 * min(max(rows[:i]), max(rows[i + 1:]))]
+                    if dips:
+                        issues.append(f"A8 перепади ширини рядків ({' → '.join(f'{r/s:.0f}' for r in rows)}): кожен наступний трохи довший, або всі майже рівні, або рядків лише три з невеликим перепадом; картки й плашки теж рахуються")
                     for a, c in zip(kids, kids[1:]):
                         x, y = byid.get(a['id']), byid.get(c['id'])
                         if x and y and {x['role'], y['role']} <= {'subtitle', 'text'} and x['ff'] == y['ff'] and x['color'] == y['color'] and abs(x['fs'] - y['fs']) > .5:
@@ -457,7 +471,8 @@ async def run(path, frame_sel, outdir):
                     continue
                 shot = os.path.join(outdir, f"{fr['id']}_{e['id']}.png")
                 await pg.locator('#' + e['id']).screenshot(path=shot)
-                pad = plashka_center(shot, e['fs'], e['ff'], e.get('rad', 0) * s)
+                low = fr['format'] in STORY and e['text'][:1].islower() and '\n' not in e['text'] and len(e['lines']) == 1
+                pad = plashka_center(shot, e['tfs'] if low else e['fs'], e['ff'], e.get('rad', 0) * s, LOW if low else None)
                 if pad:
                     dx, dy = abs(pad['l'] - pad['r']) / s, abs(pad['t'] - pad['b']) / s
                     if dx > TOL or dy > TOL:

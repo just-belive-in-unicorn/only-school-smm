@@ -150,7 +150,7 @@ TOL = 2
 TITLE_GAP, SUB_GAP, CLEAR = 60, 36, 72
 DESC = .2  # Gilroy descenders: a lead-in above the title sits SUB_GAP + DESC * its size away from its baseline, so the visible gap equals the one under the title
 STORY = ('live', 'story')
-BIG = 200  # Druk size of a big story title on a mostly empty photo (README 34)
+BIG, MAX_TITLE = 140, 200  # Druk in stories: above BIG = a big title on a mostly empty photo; MAX_TITLE is the limit (README 34)
 TALL = STORY + ('ad-story',)  # 9:16 frames: lowercase plashka text is centred by its x-height
 AD_LOW = 1248  # ads 9:16: only the CTA (data-role="plashka") may stand below this line
 PILL_H = ((28, 48), (36, 60), (44, 72), (64, 96))  # text size -> minimum plashka height (01-foundations, «Плашки»)
@@ -395,7 +395,8 @@ async def run(path, frame_sel, outdir):
                     issues.append(f"A4 {name}: у заголовку {e['sizes']} різні кеглі, максимум 2 — рівність рядків добирай розбиттям рядків")
                 if e['role'] in ('title', 'text', 'subtitle') and len(e['lines']) > 1 and not (e.get('mixed') and e['role'] != 'title'):  # different sizes = different elements (titles still must be equal)
                     ratio = min(e['lines']) / max(e['lines'])
-                    need = .95 if e['role'] == 'title' else .8
+                    big = e['role'] == 'title' and fr['format'] in STORY and min(e['fss']) / s > BIG
+                    need = .7 if big else .95 if e['role'] == 'title' else .8
                     grows = fr['format'] in STORY and e['role'] != 'title' and e['lines'] == sorted(e['lines'])  # each line longer than the one above: a valid shape
                     if ratio < need and not grows:
                         issues.append(f"A4 {name}: рядки нерівні (найкоротший {ratio:.0%} від найдовшого, треба ≥ {need:.0%})")
@@ -542,14 +543,15 @@ async def run(path, frame_sel, outdir):
             await pg.locator('#' + fr['id'] if not frame_sel else frame_sel).screenshot(path=over)
             await pg.evaluate("document.getElementById('oschk_overlay').remove()")
             report.append({'frame': fr['id'], 'format': fr['format'], 'pass': not issues, 'issues': issues, 'ok': ok, 'overlay': over})
-        # 8. one title size across a series of stories; one frame may carry a big title (>= BIG) on an empty photo
+        # 8. one title size across a series of stories, except the first frame; no title above MAX_TITLE
         sizes = [(fr['id'], {round(v / (fr['w'] / 1080)) for v in e['fss']}) for fr in frames if fr['format'] in STORY for e in fr['els'] if e['role'] == 'title' and 'druk' in ''.join(e['tff']).lower()]
-        big = [i for i, v in sizes if min(v) >= BIG]
-        sizes = [(i, v) for i, v in sizes if i not in big]
-        if len(big) > 1:
-            for r in report:
-                if r['frame'] == big[1]:
-                    r['issues'].append(f"A8 великий заголовок (від {BIG}px) — лише на одному кадрі серії, а тут: {', '.join(big)}"); r['pass'] = False
+        for i, v in sizes:
+            if max(v) > MAX_TITLE:
+                for r in report:
+                    if r['frame'] == i:
+                        r['issues'].append(f"A8 кегль заголовка {max(v)}, максимум у сторіс {MAX_TITLE}"); r['pass'] = False
+        first = next((fr['id'] for fr in frames if fr['format'] in STORY), None)
+        sizes = [(i, v) for i, v in sizes if i != first]
         if len(sizes) > 1 and not set.intersection(*[v for _, v in sizes]):
             txt = 'A8 кегль заголовка в серії різний: ' + ', '.join(f"{i} {'/'.join(map(str, sorted(v)))}" for i, v in sizes)
             for r in report:

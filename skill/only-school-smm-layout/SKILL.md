@@ -37,7 +37,7 @@ description: Use for any ONLY SCHOOL SMM layout (post, carousel, Live/Design Sto
   6. для серії — спільний стиль і світло для всіх промптів.
 - **Не генеруються ніколи:** тексти, цифри, дати, кодове слово, фото викладача. Бракує — запитай; у макеті помітна заглушка, не вигадане значення.
 
-**Ієрархія й призначення (MUST, до верстки).** Для кожного текстового елемента кадру запиши рівень (заголовок / підзаголовок / текст / службовий) і мету (зачепити, пояснити, дані, дія, підпис). Оформлення випливає з цієї пари: однаковий рівень і мета — однаково; однаковий рівень, різна мета — по-різному; різні рівні чи мети не кладуться під одну плашку. Слова-вказівки (тут, сюди, нижче, тисни) — зі стрілкою на ціль. У Live текст здебільшого без плашки. Однакова мета, але різний рівень — теж різне оформлення. Кожен кадр серії має заголовок (довге речення брифу ділиться типографічно, без зміни слів) або є названим кадром-паузою. Заголовок за героєм (вирізка поверх Druk) — коли викладач по центру; вирізка: `rembg` з моделлю `u2net` (зберігає пальці), затемнення вирізки = затемнення тла. Скриншоти-відгуки — вирізати по контуру бульбашки (прозорий PNG: маска заокругленого прямокутника по межах кольору бульбашки), без фону чату й рамок, тінь `drop-shadow`. Пазли — фоном: великі з градієнтом чи візерунок, не дрібні по кутах. Заголовок — переважно 1–2 рядки (3 — виняток із поясненням), максимум 2 кеглі, кожен рядок Druk окремим блоком (інлайн-спани різних кеглів у одному блоці наїжджають на сусідів).
+**Ієрархія й призначення (MUST, до верстки).** Для кожного текстового елемента кадру запиши рівень (заголовок / підзаголовок / текст / службовий) і мету (зачепити, пояснити, дані, дія, підпис). Оформлення випливає з цієї пари: однаковий рівень і мета — однаково; однаковий рівень, різна мета — по-різному; різні рівні чи мети не кладуться під одну плашку. Слова-вказівки (тут, сюди, нижче, тисни) — зі стрілкою на ціль. У Live текст здебільшого без плашки. Однакова мета, але різний рівень — теж різне оформлення. Кожен кадр серії має заголовок (довге речення брифу ділиться типографічно, без зміни слів) або є названим кадром-паузою; якщо ТЗ не передбачає заголовка на кадрі (напр. колаж), не додавай його. Заголовок за героєм (вирізка поверх Druk) — коли викладач по центру; вирізка: `rembg` з моделлю `u2net` (зберігає пальці), затемнення вирізки = затемнення тла. Скриншоти-відгуки — вирізати по контуру бульбашки (прозорий PNG: маска заокругленого прямокутника по межах кольору бульбашки), без фону чату й рамок, тінь `drop-shadow`. Пазли — фоном: великі з градієнтом чи візерунок, не дрібні по кутах. Заголовок — переважно 1–2 рядки (3 — виняток із поясненням), максимум 2 кеглі, кожен рядок Druk окремим блоком (інлайн-спани різних кеглів у одному блоці наїжджають на сусідів).
 
 ## 4. Композиція
 
@@ -123,7 +123,7 @@ body{background:#222;display:flex;gap:40px;padding:40px}
   fixed     — закріплений елемент біля краю (шапка, перехід, логотип, стікер)
   free      — не перевіряти (фото навпроліт, тло, декор)
   arrow     — стрілка (SVG): A7 — не перетинає й не торкається інших елементів, зазор ≥ 12px
-Атрибут data-rotated на елементі вимикає перевірку колонок для нього.
+Атрибут data-rotated на елементі вимикає перевірку колонок для нього; нахил плашки (transform) визначається сам.
 Атрибут data-minimal на групі (фінальний заклик, обкладинка) знижує поріг заповнення з 2/3 до 40%.
 Перевірки: A5 поля й сліпі зони · A1 колонки · A0 група (60 / 36 видимих / 72, центр і заповнення; Live — без центру й заповнення) ·
 A2 кратність 12 · A3 центр тексту в плашці (пілюлі — без кутів; малі літери в сторіс і рекламі 9:16 — за висотою малих) · A4 рівні рядки (заголовок ≥ 95%, текст ≥ 80%, ≤ 2 кеглі в заголовку) ·
@@ -150,6 +150,7 @@ TOL = 2
 TITLE_GAP, SUB_GAP, CLEAR = 60, 36, 72
 DESC = .2  # Gilroy descenders: a lead-in above the title sits SUB_GAP + DESC * its size away from its baseline, so the visible gap equals the one under the title
 STORY = ('live', 'story')
+TILT_LAP = 15  # a tilted plashka above a story title may cover the tops of its letters by this much
 TRACK = -0.07  # Druk tracking in stories, em (01-foundations)
 BIG, MAX_TITLE = 140, 200  # Druk in stories: above BIG = a big title on a mostly empty photo; MAX_TITLE is the limit (README 34)
 TALL = STORY + ('ad-story',)  # 9:16 frames: lowercase plashka text is centred by its x-height
@@ -181,11 +182,17 @@ JS_COLLECT = r"""
       }
       return L.map(l => l.right - l.left);
     };
+    const inkBox = e => {  // an arrow: the drawn lines, not the svg canvas around them
+      const b = [...e.querySelectorAll('path,line,polyline')].map(p => p.getBoundingClientRect());
+      if (!b.length) return e.getBoundingClientRect();
+      const [l, t, r, d] = [Math.min(...b.map(q => q.left)), Math.min(...b.map(q => q.top)), Math.max(...b.map(q => q.right)), Math.max(...b.map(q => q.bottom))];
+      return new DOMRect(l, t, r - l, d - t);
+    };
     const els = [...f.querySelectorAll('[data-role]')].map((e, i) => {
       if (!e.id) e.id = `oschk_${fi}_${i}`;
       const parentGroup = e.closest('[data-role="group"]');
-      return {id: e.id, role: e.dataset.role, rotated: e.hasAttribute('data-rotated'),
-              box: rel(e.getBoundingClientRect()), lines: lines(e),
+      return {id: e.id, role: e.dataset.role, rotated: e.hasAttribute('data-rotated') || (e.dataset.role === 'plashka' && Math.abs(new DOMMatrix(getComputedStyle(e).transform).b) > .001),
+              box: rel(e.dataset.role === 'arrow' ? inkBox(e) : e.getBoundingClientRect()), lines: lines(e),
               inGroup: parentGroup && parentGroup !== e ? parentGroup.id || null : null,
               text: (e.innerText || '').trim().slice(0, 40),
               fs: parseFloat(getComputedStyle(e).fontSize), ff: getComputedStyle(e).fontFamily, color: getComputedStyle(e).color,
@@ -428,6 +435,12 @@ async def run(path, frame_sel, outdir):
                         want = SUB_GAP
                     elif (a['role'], c['role']) == ('plashka', 'title') and fr['format'] in STORY and not byid[a['id']]['rotated']:
                         want = SUB_GAP  # a plashka above the title: count from its edge, otherwise it sticks to the title
+                    elif (a['role'], c['role']) == ('plashka', 'title') and fr['format'] in STORY:
+                        if gap < -(TILT_LAP + TOL):
+                            issues.append(f"A0 нахилена плашка заходить на заголовок на {-gap:.0f}px, можна до {TILT_LAP}")
+                        else:
+                            ok.append(f"нахилена плашка над заголовком (захід {max(0, -gap):.0f}px): перевір очима, що літери читаються")
+                        continue
                     elif (a['role'], c['role']) == ('subtitle', 'title'):
                         want = round(SUB_GAP + DESC * byid[a['id']]['tfs'] / s)
                     elif c['role'] == 'plashka' and fr['format'] in STORY and byid[c['id']]['rotated']:

@@ -150,6 +150,7 @@ TOL = 2
 TITLE_GAP, SUB_GAP, CLEAR = 60, 36, 72
 DESC = .2  # Gilroy descenders: a lead-in above the title sits SUB_GAP + DESC * its size away from its baseline, so the visible gap equals the one under the title
 STORY = ('live', 'story')
+BIG = 200  # Druk size of a big story title on a mostly empty photo (README 34)
 TALL = STORY + ('ad-story',)  # 9:16 frames: lowercase plashka text is centred by its x-height
 AD_LOW = 1248  # ads 9:16: only the CTA (data-role="plashka") may stand below this line
 PILL_H = ((28, 48), (36, 60), (44, 72), (64, 96))  # text size -> minimum plashka height (01-foundations, «Плашки»)
@@ -420,6 +421,8 @@ async def run(path, frame_sel, outdir):
                         continue
                     if (a['role'], c['role']) == ('title', 'subtitle'):
                         want = SUB_GAP
+                    elif (a['role'], c['role']) == ('plashka', 'title') and fr['format'] in STORY and not byid[a['id']]['rotated']:
+                        want = SUB_GAP  # a plashka above the title: count from its edge, otherwise it sticks to the title
                     elif (a['role'], c['role']) == ('subtitle', 'title'):
                         want = round(SUB_GAP + DESC * byid[a['id']]['tfs'] / s)
                     elif c['role'] == 'plashka' and fr['format'] in STORY and byid[c['id']]['rotated']:
@@ -539,8 +542,14 @@ async def run(path, frame_sel, outdir):
             await pg.locator('#' + fr['id'] if not frame_sel else frame_sel).screenshot(path=over)
             await pg.evaluate("document.getElementById('oschk_overlay').remove()")
             report.append({'frame': fr['id'], 'format': fr['format'], 'pass': not issues, 'issues': issues, 'ok': ok, 'overlay': over})
-        # 8. one title size across a series of stories
+        # 8. one title size across a series of stories; one frame may carry a big title (>= BIG) on an empty photo
         sizes = [(fr['id'], {round(v / (fr['w'] / 1080)) for v in e['fss']}) for fr in frames if fr['format'] in STORY for e in fr['els'] if e['role'] == 'title' and 'druk' in ''.join(e['tff']).lower()]
+        big = [i for i, v in sizes if min(v) >= BIG]
+        sizes = [(i, v) for i, v in sizes if i not in big]
+        if len(big) > 1:
+            for r in report:
+                if r['frame'] == big[1]:
+                    r['issues'].append(f"A8 великий заголовок (від {BIG}px) — лише на одному кадрі серії, а тут: {', '.join(big)}"); r['pass'] = False
         if len(sizes) > 1 and not set.intersection(*[v for _, v in sizes]):
             txt = 'A8 кегль заголовка в серії різний: ' + ', '.join(f"{i} {'/'.join(map(str, sorted(v)))}" for i, v in sizes)
             for r in report:

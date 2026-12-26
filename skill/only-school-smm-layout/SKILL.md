@@ -126,8 +126,8 @@ body{background:#222;display:flex;gap:40px;padding:40px}
 Атрибут data-rotated на елементі вимикає перевірку колонок для нього.
 Атрибут data-minimal на групі (фінальний заклик, обкладинка) знижує поріг заповнення з 2/3 до 40%.
 Перевірки: A5 поля й сліпі зони · A1 колонки · A0 група (60 / 36 видимих / 72, центр і заповнення; Live — без центру й заповнення) ·
-A2 кратність 12 · A3 центр тексту в плашці (пілюлі — без кутів; малі літери в сторіс — за висотою малих) · A4 рівні рядки (заголовок ≥ 95%, текст ≥ 80%, ≤ 2 кеглі в заголовку) ·
-A7 стрілки з зазором ≥ 12px · A8 сторіс: без перепадів ширини рядків, плашок і карток, один кегль заголовка в серії · A9 сторіс: сусідні тексти не відрізняються лише розміром.
+A2 кратність 12 · A3 центр тексту в плашці (пілюлі — без кутів; малі літери в сторіс і рекламі 9:16 — за висотою малих) · A4 рівні рядки (заголовок ≥ 95%, текст ≥ 80%, ≤ 2 кеглі в заголовку) ·
+A7 стрілки з зазором ≥ 12px · A8 сторіс: без перепадів ширини рядків, плашок і карток, один кегль заголовка в серії · A9 сторіс: сусідні тексти не відрізняються лише розміром · A10 плашка не тісніша за таблицю розмірів; реклама 9:16: нижче y 1248 — лише кнопка.
 A6: контраст кожного тексту з тим, що під ним на рендері, — ≥ 4.5:1 по найгірших 5% площі під рядком (на фото й неоднорідному тлі — для будь-якого кегля; 3:1 лише для тексту від 48px на рівному кольорі-токені); тінь тексту враховується, емодзі — ні.
 """
 import argparse, asyncio, json, os, sys
@@ -142,7 +142,7 @@ FORMATS = {
     'ad-square': dict(w=1080, h=1080, top=96,  bottom=96,  side=96,  cols=12, gut=24),
     'story':     dict(w=1080, h=1920, top=250, bottom=350, side=120, cols=12, gut=24),
     'live':      dict(w=1080, h=1920, top=250, bottom=350, side=120, cols=12, gut=24),
-    'ad-story':  dict(w=1080, h=1920, top=269, bottom=672, side=120, cols=12, gut=24),
+    'ad-story':  dict(w=1080, h=1920, top=250, bottom=350, side=120, cols=12, gut=24),
     'reels':     dict(w=1080, h=1920, top=420, bottom=420, side=96,  cols=12, gut=24),
     'yt':        dict(w=1280, h=720,  top=72,  bottom=72,  side=88,  cols=12, gut=24),
 }
@@ -150,6 +150,9 @@ TOL = 2
 TITLE_GAP, SUB_GAP, CLEAR = 60, 36, 72
 DESC = .2  # Gilroy descenders: a lead-in above the title sits SUB_GAP + DESC * its size away from its baseline, so the visible gap equals the one under the title
 STORY = ('live', 'story')
+TALL = STORY + ('ad-story',)  # 9:16 frames: lowercase plashka text is centred by its x-height
+AD_LOW = 1248  # ads 9:16: only the CTA (data-role="plashka") may stand below this line
+PILL_H = ((28, 48), (36, 60), (44, 72), (64, 96))  # text size -> minimum plashka height (01-foundations, «Плашки»)
 LOW = .6  # lowercase line on a story plashka: centred between the x-height (.5) and cap height (.7), otherwise it looks too low
 
 JS_COLLECT = r"""
@@ -457,24 +460,40 @@ async def run(path, frame_sel, outdir):
                         if fx['y'] - gb['b'] < CLEAR * s - T:
                             issues.append(f"A0 група ближче за {CLEAR} до закріпленого елемента знизу ({(fx['y']-gb['b'])/s:.0f})")
                 above, below = (gb['y'] - top_lim) / s, (bot_lim - gb['b']) / s
-                if abs(above - below) > 4 and fr['format'] not in ('live', 'yt'):
+                if abs(above - below) > 4 and fr['format'] not in ('live', 'yt', 'ad-story'):
                     issues.append(f"A0 група не по центру робочої зони: зверху {above:.0f}, знизу {below:.0f}")
                 zone_h = (bot_lim - top_lim) / s
                 fill = (gb['b'] - gb['y']) / s / zone_h if zone_h > 0 else 1
                 need = .4 if g.get("minimal") else .65
-                if fill < need and fr['format'] not in ('live',):
+                if fill < need and fr['format'] not in ('live', 'ad-story'):
                     issues.append(f"A0 група займає {fill:.0%} висоти робочої зони (треба ≥ {need:.0%}): збільш зміст, а не відстані")
                 ok.append(f"група: {fill:.0%} висоти робочої зони, порожнеча {above:.0f} / {below:.0f}")
+            # 10. plashka not tighter than the size table; ads 9:16: nothing but the CTA below AD_LOW
+            for e in fr['els']:
+                if e['role'] == 'plashka' and len(e['lines']) == 1:
+                    size, high = e['tfs'] / s, (e['box']['b'] - e['box']['y']) / s
+                    need_h = next((h for k, h in PILL_H if size <= k + .5), None)
+                    if need_h and not e['rotated'] and high < need_h - TOL:
+                        issues.append(f"A10 плашка «{e['text'][:24]}»: висота {high:.0f} для тексту {size:.0f}px, треба ≥ {need_h}")
+                if fr['format'] == 'ad-story' and e['role'] in ('title', 'subtitle', 'content', 'text') and e['box']['b'] / s > AD_LOW + TOL:
+                    issues.append(f"A5 реклама 9:16: «{e['text'][:24]}» нижче y {AD_LOW} — там лише кнопка заклику")
             # 5. plashka centring (pixels)
             for e in fr['els']:
                 if e['role'] != 'plashka' or e['rotated']:  # a rotated plashka: check centring by eye
                     continue
                 shot = os.path.join(outdir, f"{fr['id']}_{e['id']}.png")
+                # a CTA button: hide its icon and outline, so that only the text is measured
+                icon = await pg.evaluate("""(id) => { const e = document.getElementById(id); const k = [...e.children].filter(c => (c.matches('svg,img') || c.querySelector('svg,img')) && !c.innerText?.trim());
+                    k.forEach(c => { c.dataset.oschkVis = c.style.visibility; c.style.visibility = 'hidden'; });
+                    if (k.length) { e.dataset.oschkBorder = e.style.borderColor; e.style.borderColor = getComputedStyle(e).backgroundColor; } return k.length > 0; }""", e['id'])
                 await pg.locator('#' + e['id']).screenshot(path=shot)
-                low = fr['format'] in STORY and e['text'][:1].islower() and '\n' not in e['text'] and len(e['lines']) == 1
+                if icon:
+                    await pg.evaluate("""(id) => { const e = document.getElementById(id); e.style.borderColor = e.dataset.oschkBorder;
+                        [...e.children].forEach(c => { if ('oschkVis' in c.dataset) c.style.visibility = c.dataset.oschkVis; }); }""", e['id'])
+                low = fr['format'] in TALL and e['text'][:1].islower() and '\n' not in e['text'] and len(e['lines']) == 1
                 pad = plashka_center(shot, e['tfs'] if low else e['fs'], e['ff'], e.get('rad', 0) * s, LOW if low else None)
                 if pad:
-                    dx, dy = abs(pad['l'] - pad['r']) / s, abs(pad['t'] - pad['b']) / s
+                    dx, dy = 0 if icon else abs(pad['l'] - pad['r']) / s, abs(pad['t'] - pad['b']) / s
                     if dx > TOL or dy > TOL:
                         issues.append(f"A3 плашка «{e['text'][:24]}»: текст не по центру (ліво/право {pad['l']/s:.0f}/{pad['r']/s:.0f}, верх/низ {pad['t']/s:.0f}/{pad['b']/s:.0f})")
                     else:

@@ -18,7 +18,7 @@
   arrow     — стрілка (SVG): A7 — не перетинає й не торкається інших елементів, зазор ≥ 12px
 Атрибут data-rotated на елементі вимикає перевірку колонок для нього.
 Атрибут data-minimal на групі (фінальний заклик, обкладинка) знижує поріг заповнення з 2/3 до 40%.
-Перевірки: A5 поля й сліпі зони · A1 колонки · A0 група (60 / 24 / 72, центр і заповнення; Live — без центру й заповнення) ·
+Перевірки: A5 поля й сліпі зони · A1 колонки · A0 група (60 / 36 або 48 / 72, центр і заповнення; Live — без центру й заповнення) ·
 A2 кратність 12 · A3 центр тексту в плашці (пілюлі — без кутів) · A4 рівні рядки (заголовок ≥ 95%, текст ≥ 80%, ≤ 2 кеглі в заголовку) ·
 A7 стрілки з зазором ≥ 12px.
 A6: контраст кожного тексту з тим, що під ним на рендері, — ≥ 4.5:1 по найгірших 5% площі під рядком (на фото й неоднорідному тлі — для будь-якого кегля; 3:1 лише для тексту від 48px на рівному кольорі-токені); тінь тексту враховується, емодзі — ні.
@@ -40,7 +40,7 @@ FORMATS = {
     'yt':        dict(w=1280, h=720,  top=72,  bottom=72,  side=88,  cols=12, gut=24),
 }
 TOL = 2
-TITLE_GAP, SUB_GAP, CLEAR = 60, 24, 72
+TITLE_GAP, SUB_GAP, LEAD_GAP, CLEAR = 60, 36, 48, 72
 
 JS_COLLECT = r"""
 (sel) => {
@@ -285,8 +285,10 @@ async def run(path, frame_sel, outdir):
                 kids = g['kids']
                 for a, c in zip(kids, kids[1:]):
                     gap = (c['box']['y'] - a['box']['b']) / s
-                    if (a['role'], c['role']) in (('title', 'subtitle'), ('subtitle', 'title')):
-                        want = SUB_GAP  # subtitle under the title, or a lead-in line above it (СД8)
+                    if (a['role'], c['role']) == ('title', 'subtitle'):
+                        want = SUB_GAP
+                    elif (a['role'], c['role']) == ('subtitle', 'title'):
+                        want = LEAD_GAP  # lead-in above the title (СД8): 48 from its baseline = 36 visible under descenders
                     elif a['role'] in ('title', 'subtitle'):
                         want = TITLE_GAP
                     else:

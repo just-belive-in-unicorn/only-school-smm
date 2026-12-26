@@ -19,8 +19,8 @@
 Атрибут data-rotated на елементі вимикає перевірку колонок для нього.
 Атрибут data-minimal на групі (фінальний заклик, обкладинка) знижує поріг заповнення з 2/3 до 40%.
 Перевірки: A5 поля й сліпі зони · A1 колонки · A0 група (60 / 36 видимих / 72, центр і заповнення; Live — без центру й заповнення) ·
-A2 кратність 12 · A3 центр тексту в плашці (пілюлі — без кутів) · A4 рівні рядки (заголовок ≥ 95%, текст ≥ 80%, ≤ 2 кеглі в заголовку) ·
-A7 стрілки з зазором ≥ 12px · A8 сторіс: без перепадів ширини рядків, один кегль заголовка в серії · A9 сторіс: сусідні тексти не відрізняються лише розміром.
+A2 кратність 12 · A3 центр тексту в плашці (пілюлі — без кутів; малі літери в сторіс — за висотою малих) · A4 рівні рядки (заголовок ≥ 95%, текст ≥ 80%, ≤ 2 кеглі в заголовку) ·
+A7 стрілки з зазором ≥ 12px · A8 сторіс: без перепадів ширини рядків, плашок і карток, один кегль заголовка в серії · A9 сторіс: сусідні тексти не відрізняються лише розміром.
 A6: контраст кожного тексту з тим, що під ним на рендері, — ≥ 4.5:1 по найгірших 5% площі під рядком (на фото й неоднорідному тлі — для будь-якого кегля; 3:1 лише для тексту від 48px на рівному кольорі-токені); тінь тексту враховується, емодзі — ні.
 """
 import argparse, asyncio, json, os, sys
@@ -43,6 +43,7 @@ TOL = 2
 TITLE_GAP, SUB_GAP, CLEAR = 60, 36, 72
 DESC = .2  # Gilroy descenders: a lead-in above the title sits SUB_GAP + DESC * its size away from its baseline, so the visible gap equals the one under the title
 STORY = ('live', 'story')
+LOW = .6  # lowercase line on a story plashka: centred between the x-height (.5) and cap height (.7), otherwise it looks too low
 
 JS_COLLECT = r"""
 (sel) => {
@@ -111,7 +112,7 @@ def near(v, arr, tol):
 CAP = {"druk": .744, "gilroy": .70, "caveat": .60}
 
 
-def plashka_center(png_path, fs, ff, rad=0):
+def plashka_center(png_path, fs, ff, rad=0, cap=None):
     """Paddings (l, r, t, b) from the plashka box to its text: left/right by ink, top = cap height above the baseline (system rule: caps are centred), bottom = baseline."""
     from PIL import Image
     import numpy as np
@@ -135,7 +136,7 @@ def plashka_center(png_path, fs, ff, rad=0):
     med = median([r for r in rows if r > 0])
     body = [y for y in ys if rows[y] >= .35 * med]
     base = body[-1] + 1
-    cap = next((v for k, v in CAP.items() if k in (ff or '').lower()), .7)
+    cap = cap or next((v for k, v in CAP.items() if k in (ff or '').lower()), .7)
     top = base - cap * fs
     return dict(l=int(xs[0]), r=int(w - 1 - xs[-1]), t=float(top), b=float(h - base))
 
@@ -296,6 +297,17 @@ async def run(path, frame_sel, outdir):
                 kids = g['kids']
                 for a, c in zip(kids, kids[1:]):
                     gap = (c['box']['y'] - a['box']['b']) / s
+                    if fr['format'] in STORY and c['role'] == 'plashka' and a['role'] in ('title', 'subtitle') and not byid[c['id']]['rotated']:
+                        # a subtitle on a plashka: count to its letters, not to the plashka edge
+                        el = byid[c['id']]
+                        shot = os.path.join(outdir, f"{fr['id']}_{el['id']}.png")
+                        await pg.locator('#' + el['id']).screenshot(path=shot)
+                        pad = plashka_center(shot, el['tfs'], (el['tff'] or [''])[0], el.get('rad', 0) * s)
+                        if pad:
+                            gap += pad['t'] / s
+                            if abs(gap - SUB_GAP) > TOL:
+                                issues.append(f"A0 відстань {a['role']} → текст на плашці = {gap:.0f}, треба {SUB_GAP} (до літер, край плашки не рахуємо)")
+                        continue
                     if (a['role'], c['role']) == ('title', 'subtitle'):
                         want = SUB_GAP
                     elif (a['role'], c['role']) == ('subtitle', 'title'):
@@ -316,11 +328,13 @@ async def run(path, frame_sel, outdir):
                         el = byid.get(c['id'], {})
                         if c['role'] in ('title', 'subtitle', 'text'):
                             rows += el.get('lines', [])
-                        elif c['role'] == 'plashka':
+                        elif c['role'] not in ('free', 'arrow'):
                             rows.append(c['box']['r'] - c['box']['x'])
                     dips = [i for i in range(1, len(rows) - 1) if rows[i] < .9 * max(rows[:i]) and max(rows[i + 1:]) > 1.1 * rows[i]]
-                    if len(rows) > 3 and dips:
-                        issues.append(f"A8 перепади ширини рядків ({' → '.join(f'{r/s:.0f}' for r in rows)}): кожен наступний трохи довший, або всі майже рівні, або рядків лише три")
+                    if len(rows) <= 3:  # three lines may dip a little, but not by a third
+                        dips = [i for i in dips if rows[i] < .67 * min(max(rows[:i]), max(rows[i + 1:]))]
+                    if dips:
+                        issues.append(f"A8 перепади ширини рядків ({' → '.join(f'{r/s:.0f}' for r in rows)}): кожен наступний трохи довший, або всі майже рівні, або рядків лише три з невеликим перепадом; картки й плашки теж рахуються")
                     for a, c in zip(kids, kids[1:]):
                         x, y = byid.get(a['id']), byid.get(c['id'])
                         if x and y and {x['role'], y['role']} <= {'subtitle', 'text'} and x['ff'] == y['ff'] and x['color'] == y['color'] and abs(x['fs'] - y['fs']) > .5:
@@ -350,7 +364,8 @@ async def run(path, frame_sel, outdir):
                     continue
                 shot = os.path.join(outdir, f"{fr['id']}_{e['id']}.png")
                 await pg.locator('#' + e['id']).screenshot(path=shot)
-                pad = plashka_center(shot, e['fs'], e['ff'], e.get('rad', 0) * s)
+                low = fr['format'] in STORY and e['text'][:1].islower() and '\n' not in e['text'] and len(e['lines']) == 1
+                pad = plashka_center(shot, e['tfs'] if low else e['fs'], e['ff'], e.get('rad', 0) * s, LOW if low else None)
                 if pad:
                     dx, dy = abs(pad['l'] - pad['r']) / s, abs(pad['t'] - pad['b']) / s
                     if dx > TOL or dy > TOL:

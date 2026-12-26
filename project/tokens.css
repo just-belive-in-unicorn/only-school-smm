@@ -81,7 +81,8 @@
   --font-script: "Caveat", "Comic Sans MS", cursive;
   --text-display-xl: 500 200px/0.9 var(--font-display); /* Роль Display. Квадрат 1:1 і постер-допис 4:5: 2–3 слова на весь екран. Завжди великими. */
   --text-display-l: 500 150px/0.9 var(--font-display); /* Роль Display. Головний заголовок допису 4:5, 2 рядки (3 — виняток). */
-  --text-display-m: 500 110px/0.9 var(--font-display); /* Роль Headline. Заголовок сторіс 9:16 і довші заголовки 4:5 (до 6 слів). */
+  --text-display-m: 500 110px/0.9 var(--font-display); /* Роль Headline. Довші заголовки 4:5 (до 6 слів). */
+  --text-display-story: 500 120px/0.85 var(--font-display); /* Роль Headline. Заголовок сторіс 9:16 (Live і Design): 96–140px, на порожньому фото до 200px. Трекінг −0.07em. */
   --text-display-s: 500 72px/0.92 var(--font-display); /* Роль Headline. Підзаголовок / дефіцит під кнопкою, бігучий рядок. */
   --text-title-black: 900 64px/1.05 var(--font-sans); /* Роль Title. Іноді — великі слова Gilroy Black (цифра, коротке гасло, «ЯК ПРИЄДНАТИСЯ?»). Не для абзаців. Основний заголовок бренду — Druk. */
   --text-body-l: 500 44px/1.12 var(--font-sans); /* Роль Body. Основний текст карток і підписів — Gilroy Medium (накреслення за замовчуванням). */
@@ -114,6 +115,13 @@
   line-height: 0.9;
   font-weight: 500;
   letter-spacing: -0.05em;
+}
+.display-story {
+  font-family: var(--font-display);
+  font-size: 120px;
+  line-height: 0.85;
+  font-weight: 500;
+  letter-spacing: -0.07em;
 }
 .display-s {
   font-family: var(--font-display);

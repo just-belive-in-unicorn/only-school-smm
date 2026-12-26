@@ -20,7 +20,7 @@
 Атрибут data-minimal на групі (фінальний заклик, обкладинка) знижує поріг заповнення з 2/3 до 40%.
 Перевірки: A5 поля й сліпі зони · A1 колонки · A0 група (60 / 36 видимих / 72, центр і заповнення; Live — без центру й заповнення) ·
 A2 кратність 12 · A3 центр тексту в плашці (пілюлі — без кутів; малі літери в сторіс і рекламі 9:16 — за висотою малих) · A4 рівні рядки (заголовок ≥ 95%, текст ≥ 80%, ≤ 2 кеглі в заголовку) ·
-A7 стрілки з зазором ≥ 12px · A8 сторіс: без перепадів ширини рядків, плашок і карток, один кегль заголовка в серії · A9 сторіс: сусідні тексти не відрізняються лише розміром · A10 плашка не тісніша за таблицю розмірів; реклама 9:16: нижче y 1248 — лише кнопка.
+A7 стрілки з зазором ≥ 12px · A8 сторіс: без перепадів ширини рядків, плашок і карток, один кегль заголовка в серії · A9 сторіс: сусідні тексти не відрізняються лише розміром · A10 плашка не тісніша за таблицю розмірів; реклама 9:16: нижче y 1248 — лише кнопка · A11 сторіс: трекінг Druk −0.07em.
 A6: контраст кожного тексту з тим, що під ним на рендері, — ≥ 4.5:1 по найгірших 5% площі під рядком (на фото й неоднорідному тлі — для будь-якого кегля; 3:1 лише для тексту від 48px на рівному кольорі-токені); тінь тексту враховується, емодзі — ні.
 """
 import argparse, asyncio, json, os, sys
@@ -43,6 +43,7 @@ TOL = 2
 TITLE_GAP, SUB_GAP, CLEAR = 60, 36, 72
 DESC = .2  # Gilroy descenders: a lead-in above the title sits SUB_GAP + DESC * its size away from its baseline, so the visible gap equals the one under the title
 STORY = ('live', 'story')
+TRACK = -0.07  # Druk tracking in stories, em (01-foundations)
 BIG, MAX_TITLE = 140, 200  # Druk in stories: above BIG = a big title on a mostly empty photo; MAX_TITLE is the limit (README 34)
 TALL = STORY + ('ad-story',)  # 9:16 frames: lowercase plashka text is centred by its x-height
 AD_LOW = 1248  # ads 9:16: only the CTA (data-role="plashka") may stand below this line
@@ -85,6 +86,7 @@ JS_COLLECT = r"""
               tff: [e, ...e.querySelectorAll('*')].filter(x => [...x.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).map(x => getComputedStyle(x).fontFamily),
               fss: [...new Set([e, ...e.querySelectorAll('*')].filter(x => [...x.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).map(x => parseFloat(getComputedStyle(x).fontSize)))],
               sizes: new Set([e, ...e.querySelectorAll('*')].filter(x => [...x.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).map(x => getComputedStyle(x).fontSize)).size,
+              tr: [...new Set([e, ...e.querySelectorAll('*')].filter(x => [...x.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && /druk/i.test(getComputedStyle(x).fontFamily)).map(x => Math.round(1000 * (parseFloat(getComputedStyle(x).letterSpacing) || 0) / parseFloat(getComputedStyle(x).fontSize)) / 1000))],
               mixed: new Set([...e.children].map(c => getComputedStyle(c).fontSize)).size > 1,
               rad: Math.min(parseFloat(getComputedStyle(e).borderTopLeftRadius) || 0, e.getBoundingClientRect().height / 2)};
     });
@@ -283,6 +285,8 @@ async def run(path, frame_sel, outdir):
                     sym = abs(cx - axis) <= T
                     if not sym and not (near(bx['x'], L, T) and near(bx['r'], R, T)):
                         issues.append(f"A1 {name}: краї {bx['x']/s:.0f}…{bx['r']/s:.0f} не на колонках і блок не по центру")
+                if e['role'] == 'title' and fr['format'] in STORY and any(abs(t - TRACK) > .006 for t in e.get('tr', [])):
+                    issues.append(f"A11 трекінг Druk {', '.join(f'{t:g}' for t in e['tr'])}em, у сторіс треба {TRACK:g}em")
                 # 3. equal lines
                 if e['role'] == 'title' and e.get('sizes', 1) > 2:
                     issues.append(f"A4 {name}: у заголовку {e['sizes']} різні кеглі, максимум 2 — рівність рядків добирай розбиттям рядків")

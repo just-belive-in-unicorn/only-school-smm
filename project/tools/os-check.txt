@@ -382,7 +382,7 @@ async def run(path, frame_sel, outdir):
                             spans.append(c['box'])
                     dips = [i for i in range(1, len(rows) - 1) if rows[i] < .9 * max(rows[:i]) and max(rows[i + 1:]) > 1.1 * rows[i]]
                     if len(rows) <= 3:  # three lines may dip a little, but not by a third
-                        dips = [i for i in dips if rows[i] < .67 * min(max(rows[:i]), max(rows[i + 1:]))]
+                        dips = [i for i in dips if rows[i] < .67 * max(rows[:i])]
                     peaks = [i for i in range(1, len(rows) - 1) if max(rows[:i]) < .7 * rows[i] and max(rows[i + 1:]) < .7 * rows[i]]
                     if peaks:
                         issues.append(f"A8 «короткий → довгий → короткий» ({' → '.join(f'{r/s:.0f}' for r in rows)}): рядки лише довшають, лише коротшають або майже рівні")

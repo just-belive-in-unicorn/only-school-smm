@@ -19,7 +19,7 @@
 Атрибут data-rotated на елементі вимикає перевірку колонок для нього; нахил плашки (transform) визначається сам.
 Атрибут data-minimal на групі (фінальний заклик, обкладинка) знижує поріг заповнення з 2/3 до 40%.
 Перевірки: A5 поля й сліпі зони · A1 колонки · A0 група (60 / 36 видимих / 72, центр і заповнення; Live — без центру й заповнення) ·
-A2 кратність 12 · A3 центр тексту в плашці (пілюлі — без кутів; малі літери в сторіс і рекламі 9:16 — за висотою малих) · A4 рівні рядки (заголовок ≥ 95%, текст ≥ 80%, ≤ 2 кеглі в заголовку) ·
+A2 кратність 12 · A3 центр тексту в плашці (пілюлі — без кутів; малі літери в сторіс і рекламі 9:16 — за висотою малих) · A4 рівні рядки (заголовок ≥ 95%, у Live ≥ 70%, текст ≥ 80%, ≤ 2 кеглі в заголовку, у Live — один) ·
 A7 стрілки з зазором ≥ 12px · A8 сторіс: без перепадів ширини рядків, плашок і карток, один кегль заголовка в серії · A9 сторіс: сусідні тексти не відрізняються лише розміром · A10 плашка не тісніша за таблицю розмірів; реклама 9:16: нижче y 1248 — лише кнопка · A11 сторіс: трекінг Druk −0.03em, понад 140px −0.07em · A12 сторіс: нахилена плашка заходить на сусідній елемент.
 A6: контраст кожного тексту з тим, що під ним на рендері, — ≥ 4.5:1 по найгірших 5% площі під рядком (на фото й неоднорідному тлі — для будь-якого кегля; 3:1 лише для тексту від 48px на рівному кольорі-токені, у сторіс — і для Gilroy Medium від 36px на плашці); тінь тексту враховується, емодзі — ні.
 """
@@ -297,11 +297,13 @@ async def run(path, frame_sel, outdir):
                 if e['role'] == 'title' and fr['format'] in STORY and any(abs(t - (TRACK_BIG if max(e['fss']) / s > BIG else TRACK)) > .006 for t in e.get('tr', [])):
                     issues.append(f"A11 трекінг Druk {', '.join(f'{t:g}' for t in e['tr'])}em, у сторіс треба {TRACK:g}em, понад {BIG}px {TRACK_BIG:g}em")
                 # 3. equal lines
-                if e['role'] == 'title' and e.get('sizes', 1) > 2:
+                if e['role'] == 'title' and fr['format'] == 'live' and e.get('sizes', 1) > 1:  # Live: one Druk size per story
+                    issues.append(f"A4 {name}: у заголовку {e['sizes']} різні кеглі, у Live на кадрі Druk лише одного розміру")
+                elif e['role'] == 'title' and e.get('sizes', 1) > 2:
                     issues.append(f"A4 {name}: у заголовку {e['sizes']} різні кеглі, максимум 2 — рівність рядків добирай розбиттям рядків")
                 if e['role'] in ('title', 'text', 'subtitle') and len(e['lines']) > 1 and not (e.get('mixed') and e['role'] != 'title'):  # different sizes = different elements (titles still must be equal)
                     ratio = min(e['lines']) / max(e['lines'])
-                    big = e['role'] == 'title' and fr['format'] in STORY and min(e['fss']) / s > BIG
+                    big = e['role'] == 'title' and (fr['format'] == 'live' or fr['format'] in STORY and min(e['fss']) / s > BIG)  # one size, so the widths may differ
                     need = .7 if big else .95 if e['role'] == 'title' else .8
                     beside = any(q['role'] == 'plashka' and min(q['box']['b'], bx['b']) - max(q['box']['y'], bx['y']) > .8 * (q['box']['b'] - q['box']['y']) and min(q['box']['r'], bx['r']) > max(q['box']['x'], bx['x']) for q in fr['els'])  # a plashka stands in a title row and fills it
                     grows = fr['format'] in STORY and (e['role'] != 'title' or beside) and e['lines'] == sorted(e['lines'])  # each line longer than the one above: a valid shape

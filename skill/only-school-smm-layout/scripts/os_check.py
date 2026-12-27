@@ -20,7 +20,7 @@
 Атрибут data-minimal на групі (фінальний заклик, обкладинка) знижує поріг заповнення з 2/3 до 40%.
 Перевірки: A5 поля й сліпі зони · A1 колонки · A0 група (60 / 36 видимих / 72, центр і заповнення; Live — без центру й заповнення) ·
 A2 кратність 12 · A3 центр тексту в плашці (пілюлі — без кутів; малі літери в сторіс і рекламі 9:16 — за висотою малих) · A4 рівні рядки (заголовок ≥ 95%, у Live ≥ 70%, текст ≥ 80%, ≤ 2 кеглі в заголовку, у Live — один) ·
-A7 стрілки з зазором ≥ 12px · A8 сторіс: без перепадів ширини рядків, плашок і карток, один кегль заголовка в серії · A9 сторіс: сусідні тексти не відрізняються лише розміром · A10 плашка не тісніша за таблицю розмірів; реклама 9:16: нижче y 1248 — лише кнопка · A11 сторіс: трекінг Druk −0.03em, понад 140px −0.07em · A12 сторіс: нахилена плашка заходить на сусідній елемент.
+A7 стрілки з зазором ≥ 12px · A8 сторіс: без перепадів ширини рядків, плашок і карток, один кегль заголовка в серії · A9 сторіс: сусідні тексти не відрізняються лише розміром · A10 плашка не тісніша за таблицю розмірів; реклама 9:16: нижче y 1248 — лише кнопка · A11 сторіс: трекінг Druk −0.03em, понад 140px −0.07em · A12 сторіс: нахилена плашка заходить на сусідній елемент · A13 сторіс: край заголовка = край підзаголовка.
 A6: контраст кожного тексту з тим, що під ним на рендері, — ≥ 4.5:1 по найгірших 5% площі під рядком (на фото й неоднорідному тлі — для будь-якого кегля; 3:1 лише для тексту від 48px на рівному кольорі-токені, у сторіс — і для Gilroy Medium від 36px на плашці); тінь тексту враховується, емодзі — ні.
 """
 import argparse, asyncio, json, os, sys
@@ -309,6 +309,17 @@ async def run(path, frame_sel, outdir):
                     grows = fr['format'] in STORY and (e['role'] != 'title' or beside) and e['lines'] == sorted(e['lines'])  # each line longer than the one above: a valid shape
                     if ratio < need and not grows:
                         issues.append(f"A4 {name}: рядки нерівні (найкоротший {ratio:.0%} від найдовшого, треба ≥ {need:.0%})")
+            # 3b. stories: title and subtitle of one side stand on one vertical line
+            if fr['format'] in STORY:
+                ts = [e for e in fr['els'] if e['role'] == 'title' and not e['rotated']]
+                for e in [q for q in fr['els'] if q['role'] == 'subtitle' and not q['rotated']]:
+                    for t in ts:
+                        a, c = t['box'], e['box']
+                        centred = any(abs((q['x'] + q['r']) / 2 - axis) <= 2 * T for q in (a, c))
+                        dl, dr = abs(a['x'] - c['x']) / s, abs(a['r'] - c['r']) / s
+                        same_side = ((a['x'] + a['r']) / 2 < axis) == ((c['x'] + c['r']) / 2 < axis)  # framing (top left + bottom right) is fine
+                        if not centred and same_side and min(dl, dr) > 6:
+                            issues.append(f"A13 край заголовка і підзаголовка «{e['text'][:24]}» розходиться на {min(dl, dr):.0f}px: постав їх на одну вертикальну лінію")
             # 4. group: gaps, centring in the work zone, clearance to fixed elements
             fixed = [e['box'] for e in fr['els'] if e['role'] == 'fixed']
             for g in fr['groups']:

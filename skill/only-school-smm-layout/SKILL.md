@@ -410,7 +410,8 @@ async def run(path, frame_sel, outdir):
                     ratio = min(e['lines']) / max(e['lines'])
                     big = e['role'] == 'title' and fr['format'] in STORY and min(e['fss']) / s > BIG
                     need = .7 if big else .95 if e['role'] == 'title' else .8
-                    grows = fr['format'] in STORY and e['role'] != 'title' and e['lines'] == sorted(e['lines'])  # each line longer than the one above: a valid shape
+                    beside = any(q['role'] == 'plashka' and min(q['box']['b'], bx['b']) - max(q['box']['y'], bx['y']) > .8 * (q['box']['b'] - q['box']['y']) and min(q['box']['r'], bx['r']) > max(q['box']['x'], bx['x']) for q in fr['els'])  # a plashka stands in a title row and fills it
+                    grows = fr['format'] in STORY and (e['role'] != 'title' or beside) and e['lines'] == sorted(e['lines'])  # each line longer than the one above: a valid shape
                     if ratio < need and not grows:
                         issues.append(f"A4 {name}: рядки нерівні (найкоротший {ratio:.0%} від найдовшого, треба ≥ {need:.0%})")
             # 4. group: gaps, centring in the work zone, clearance to fixed elements

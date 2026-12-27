@@ -20,7 +20,7 @@
 Атрибут data-minimal на групі (фінальний заклик, обкладинка) знижує поріг заповнення з 2/3 до 40%.
 Перевірки: A5 поля й сліпі зони · A1 колонки · A0 група (60 / 36 видимих / 72, центр і заповнення; Live — без центру й заповнення) ·
 A2 кратність 12 · A3 центр тексту в плашці (пілюлі — без кутів; малі літери в сторіс і рекламі 9:16 — за висотою малих) · A4 рівні рядки (заголовок ≥ 95%, у Live ≥ 70%, текст ≥ 80%, ≤ 2 кеглі в заголовку, у Live — один) ·
-A7 стрілки з зазором ≥ 12px · A8 сторіс: без перепадів ширини рядків, плашок і карток, один кегль заголовка в серії · A9 сторіс: сусідні тексти не відрізняються лише розміром · A10 плашка не тісніша за таблицю розмірів; реклама 9:16: нижче y 1248 — лише кнопка · A11 сторіс: трекінг Druk −0.05em, понад 140px −0.07em · A12 сторіс: нахилена плашка заходить на сусідній елемент · A13 сторіс: край заголовка = край підзаголовка · A14 Live: підзаголовок від 40px, на кадрі лише з людиною й текстом — 48px · A15 Live: по центру не більше двох сторіс поспіль · A16 Live: маркер лише для Druk, Gilroy на пігулці, плашка не стоїть усередині абзацу · A17 Live: заклик на пігулці — останній і найширший. · A18 сторіс: кодове слово в лапках, жирний Gilroy лише на ньому
+A7 стрілки з зазором ≥ 12px · A8 сторіс: без перепадів ширини рядків, плашок і карток, один кегль заголовка в серії · A9 сторіс: сусідні тексти не відрізняються лише розміром · A10 плашка не тісніша за таблицю розмірів; реклама 9:16: нижче y 1248 — лише кнопка · A11 сторіс: трекінг Druk −0.05em, понад 140px −0.07em · A12 сторіс: нахилена плашка заходить на сусідній елемент · A13 сторіс: край заголовка = край підзаголовка · A14 Live: підзаголовок від 40px, на кадрі лише з людиною й текстом — 48px · A15 Live: по центру не більше двох сторіс поспіль · A16 Live: маркер лише для Druk, Gilroy на пігулці, плашка не стоїть усередині абзацу · A17 Live: заклик на пігулці — останній і найширший. · A18 сторіс: кодове слово в лапках, жирний Gilroy лише на ньому · A19 Live: Gilroy на кадрі одного розміру (підписи до 30px, UI й скриншоти не рахуються)
 A6: контраст кожного тексту з тим, що під ним на рендері, — ≥ 4.5:1 по найгірших 5% площі під рядком (на фото й неоднорідному тлі — для будь-якого кегля; 3:1 лише для тексту від 48px на рівному кольорі-токені, у сторіс — і для Gilroy Medium від 36px на плашці); тінь тексту враховується, емодзі — ні.
 """
 import argparse, asyncio, json, os, re, sys
@@ -52,6 +52,7 @@ AD_LOW = 1248  # ads 9:16: only the CTA (data-role="plashka") may stand below th
 PILL_H = ((28, 48), (36, 60), (44, 72), (64, 96))  # text size -> minimum plashka height (01-foundations, «Плашки»)
 PILL_STORY = ((28, 48), (36, 60), (48, 72), (64, 96))  # stories: lower plashkas, and this is also the maximum
 SUB_MIN, SUB_ALONE = 40, 48  # Live: the smallest subtitle; the subtitle on a frame with only a person and text (README 41)
+CAPTION = 30  # Live: captions up to this size may differ from the rest of the Gilroy text
 NEAR = 160  # Live: text blocks closer than this read as one column, even when they are separate groups
 LOW = .6  # lowercase line on a story plashka: centred between the x-height (.5) and cap height (.7), otherwise it looks too low
 
@@ -113,6 +114,14 @@ JS_COLLECT = r"""
               fss: [...new Set([e, ...e.querySelectorAll('*')].filter(x => [...x.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).map(x => parseFloat(getComputedStyle(x).fontSize)))],
               sizes: new Set([e, ...e.querySelectorAll('*')].filter(x => [...x.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).map(x => getComputedStyle(x).fontSize)).size,
               tr: [...new Set([e, ...e.querySelectorAll('*')].filter(x => [...x.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && /druk/i.test(getComputedStyle(x).fontFamily)).map(x => Math.round(1000 * (parseFloat(getComputedStyle(x).letterSpacing) || 0) / parseFloat(getComputedStyle(x).fontSize)) / 1000))],
+              markPad: (() => {  // a title whose first row stands on a marker: from the marker edge to the caps
+                const t = texts(e)[0]; let m = t; while (m && m !== e && !filled(m)) m = m.parentElement;
+                if (!t || !m || !filled(m)) return 0;
+                const c = document.createElement('canvas').getContext('2d'), st = getComputedStyle(t), rg = document.createRange();
+                c.font = `${st.fontWeight} ${st.fontSize} ${st.fontFamily}`; rg.selectNodeContents(t);
+                const q = c.measureText('Н'), r = rg.getClientRects()[0], z = r.height / (q.fontBoundingBoxAscent + q.fontBoundingBoxDescent);
+                return Math.max(0, r.top + z * (q.fontBoundingBoxAscent - q.actualBoundingBoxAscent) - e.getBoundingClientRect().top);
+              })(),
               mixed: new Set([...e.children].map(c => getComputedStyle(c).fontSize)).size > 1,
               rad: Math.min(parseFloat(getComputedStyle(e).borderTopLeftRadius) || 0, e.getBoundingClientRect().height / 2)};
     });
@@ -125,7 +134,9 @@ JS_COLLECT = r"""
     // bold Gilroy: allowed only on the code word of a story CTA
     const bold = [...new Set(texts(f))].filter(e => !e.closest('[data-role="free"],svg') && /gilroy/i.test(getComputedStyle(e).fontFamily) && parseFloat(getComputedStyle(e).fontWeight) >= 600)
       .map(e => e.textContent.trim()).filter(t => !/^«[^»]+»$/.test(t)).map(t => t.slice(0, 24));
-    return {id: f.id || `frame${fi}`, format: f.dataset.format, w: fr.width, h: fr.height, els, groups, shapes, bold};
+    // Live: Gilroy of one size; UI elements, screenshots and small captions do not count
+    const gilroy = [...new Set(texts(f).filter(e => !e.closest('[data-role="free"],[data-role="content"],[data-role="fixed"],[data-ui],svg') && /gilroy/i.test(getComputedStyle(e).fontFamily)).map(e => Math.round(parseFloat(getComputedStyle(e).fontSize))))];
+    return {id: f.id || `frame${fi}`, gilroy, format: f.dataset.format, w: fr.width, h: fr.height, els, groups, shapes, bold};
   });
 }
 """
@@ -384,6 +395,11 @@ async def run(path, frame_sel, outdir):
                     issues.append(f"A18 кодове слово {m} без лапок: пиши «{m}»")
                 for t in dict.fromkeys(fr['bold']):
                     issues.append(f"A18 «{t}»: жирний Gilroy дозволений лише на кодовому слові в лапках")
+            # 3b3. Live: one Gilroy size per story
+            if fr['format'] == 'live':
+                gs = sorted({round(g / s) for g in fr['gilroy'] if g / s > CAPTION + .5})
+                if gs and gs[-1] - gs[0] > 1:
+                    issues.append(f"A19 Gilroy різного розміру ({', '.join(map(str, gs))}px), у Live на кадрі один розмір")
             # 3c. Live: subtitle size and the two plashka shapes
             if fr['format'] == 'live':
                 area = fr['w'] * fr['h']
@@ -434,6 +450,7 @@ async def run(path, frame_sel, outdir):
                         continue
                     elif (a['role'], c['role']) == ('subtitle', 'title'):
                         want = round(SUB_GAP + DESC * byid[a['id']]['tfs'] / s)
+                        gap += byid[c['id']].get('markPad', 0) / s  # to the letters, not to the marker edge
                         if fr['format'] in STORY and any(k['role'] == 'plashka' and min(k['box']['b'], a['box']['b']) - max(k['box']['y'], a['box']['y']) > .5 * (a['box']['b'] - a['box']['y']) for k in kids):
                             want = LEAD_GAP  # the lead-in shares its row with a plashka
                     elif c['role'] == 'plashka' and fr['format'] in STORY and byid[c['id']]['rotated']:

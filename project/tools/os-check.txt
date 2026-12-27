@@ -19,11 +19,11 @@
 Атрибут data-rotated на елементі вимикає перевірку колонок для нього; нахил плашки (transform) визначається сам.
 Атрибут data-minimal на групі (фінальний заклик, обкладинка) знижує поріг заповнення з 2/3 до 40%.
 Перевірки: A5 поля й сліпі зони · A1 колонки · A0 група (60 / 36 видимих / 72, центр і заповнення; Live — без центру й заповнення) ·
-A2 кратність 12 · A3 центр тексту в плашці (пілюлі — без кутів; малі літери в сторіс і рекламі 9:16 — за висотою малих) · A4 рівні рядки (заголовок ≥ 95%, текст ≥ 80%, ≤ 2 кеглі в заголовку) ·
-A7 стрілки з зазором ≥ 12px · A8 сторіс: без перепадів ширини рядків, плашок і карток, один кегль заголовка в серії · A9 сторіс: сусідні тексти не відрізняються лише розміром · A10 плашка не тісніша за таблицю розмірів; реклама 9:16: нижче y 1248 — лише кнопка · A11 сторіс: трекінг Druk −0.03em, понад 140px −0.07em · A12 сторіс: нахилена плашка заходить на сусідній елемент.
+A2 кратність 12 · A3 центр тексту в плашці (пілюлі — без кутів; малі літери в сторіс і рекламі 9:16 — за висотою малих) · A4 рівні рядки (заголовок ≥ 95%, у Live ≥ 70%, текст ≥ 80%, ≤ 2 кеглі в заголовку, у Live — один) ·
+A7 стрілки з зазором ≥ 12px · A8 сторіс: без перепадів ширини рядків, плашок і карток, один кегль заголовка в серії · A9 сторіс: сусідні тексти не відрізняються лише розміром · A10 плашка не тісніша за таблицю розмірів; реклама 9:16: нижче y 1248 — лише кнопка · A11 сторіс: трекінг Druk −0.05em, понад 140px −0.07em · A12 сторіс: нахилена плашка заходить на сусідній елемент · A13 сторіс: край заголовка = край підзаголовка · A14 Live: підзаголовок від 40px, на кадрі лише з людиною й текстом — 48px · A15 Live: по центру не більше двох сторіс поспіль · A16 Live: маркер лише для Druk, Gilroy на пігулці, плашка не стоїть усередині абзацу · A17 Live: заклик на пігулці — останній і найширший.
 A6: контраст кожного тексту з тим, що під ним на рендері, — ≥ 4.5:1 по найгірших 5% площі під рядком (на фото й неоднорідному тлі — для будь-якого кегля; 3:1 лише для тексту від 48px на рівному кольорі-токені, у сторіс — і для Gilroy Medium від 36px на плашці); тінь тексту враховується, емодзі — ні.
 """
-import argparse, asyncio, json, os, sys
+import argparse, asyncio, json, os, re, sys
 from statistics import median
 
 FORMATS = {
@@ -45,12 +45,14 @@ LEAD_GAP = 28  # stories: a lead-in that shares its row with a tilted plashka, f
 DESC = .2  # Gilroy descenders: a lead-in above the title sits SUB_GAP + DESC * its size away from its baseline, so the visible gap equals the one under the title
 STORY = ('live', 'story')
 TILT_LAP = 15  # a tilted plashka above a story title may cover the tops of its letters by this much
-TRACK, TRACK_BIG = -0.03, -0.07  # Druk tracking in stories, em: up to BIG px / above it (01-foundations)
+TRACK, TRACK_BIG = -0.05, -0.07  # Druk tracking in stories, em: up to BIG px / above it (01-foundations)
 BIG, MAX_TITLE = 140, 200  # Druk in stories: above BIG = a big title on a mostly empty photo; MAX_TITLE is the limit (README 34)
 TALL = STORY + ('ad-story',)  # 9:16 frames: lowercase plashka text is centred by its x-height
 AD_LOW = 1248  # ads 9:16: only the CTA (data-role="plashka") may stand below this line
 PILL_H = ((28, 48), (36, 60), (44, 72), (64, 96))  # text size -> minimum plashka height (01-foundations, «Плашки»)
 PILL_STORY = ((28, 48), (36, 60), (48, 72), (64, 96))  # stories: lower plashkas, and this is also the maximum
+SUB_MIN, SUB_ALONE = 40, 48  # Live: the smallest subtitle; the subtitle on a frame with only a person and text (README 41)
+NEAR = 160  # Live: text blocks closer than this read as one column, even when they are separate groups
 LOW = .6  # lowercase line on a story plashka: centred between the x-height (.5) and cap height (.7), otherwise it looks too low
 
 JS_COLLECT = r"""
@@ -83,6 +85,21 @@ JS_COLLECT = r"""
       const [l, t, r, d] = [Math.min(...b.map(q => q.left)), Math.min(...b.map(q => q.top)), Math.max(...b.map(q => q.right)), Math.max(...b.map(q => q.bottom))];
       return new DOMRect(l, t, r - l, d - t);
     };
+    const filled = e => { const m = getComputedStyle(e).backgroundColor.match(/[\d.]+/g) || []; return m.length === 3 || (m.length > 3 && +m[3] > .3); };
+    const texts = e => { const out = [], tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); while (tw.nextNode()) if (tw.currentNode.textContent.trim()) out.push(tw.currentNode.parentElement); return out; };
+    const plain = e => {  // styles of the text that stands on the photo itself, not on a plashka
+      const out = {};
+      for (const t of texts(e)) {
+        let on = false; for (let x = t; x; x = x.parentElement) { if (filled(x)) on = true; if (x === e) break; }
+        const c = getComputedStyle(t); if (!on) out[[c.fontFamily, c.fontSize, c.color]] = {ff: c.fontFamily, fs: parseFloat(c.fontSize), color: c.color};
+      }
+      return Object.values(out);
+    };
+    const shapes = [...f.querySelectorAll('*')].filter(e => filled(e) && !e.closest('[data-role="free"],[data-ui],svg') && !(e.closest('[data-role="content"]') && filled(e.closest('[data-role="content"]'))) && texts(e).length && lines(e).length === 1).map(e => {
+      const b = e.getBoundingClientRect(), par = e.parentElement.closest('[data-role="subtitle"],[data-role="text"]');
+      return {text: e.innerText.trim().replace(/\s+/g, ' ').slice(0, 24), druk: texts(e).every(t => /druk/i.test(getComputedStyle(t).fontFamily)), h: b.height,
+              pill: parseFloat(getComputedStyle(e).borderTopLeftRadius) >= b.height / 2 - 1, inPara: !!par && lines(par).length > 1};
+    });
     const els = [...f.querySelectorAll('[data-role]')].map((e, i) => {
       if (!e.id) e.id = `oschk_${fi}_${i}`;
       const parentGroup = e.closest('[data-role="group"]');
@@ -90,7 +107,7 @@ JS_COLLECT = r"""
               box: rel(e.dataset.role === 'arrow' ? inkBox(e) : e.getBoundingClientRect()), lines: lines(e),
               inGroup: parentGroup && parentGroup !== e ? parentGroup.id || null : null,
               text: (e.innerText || '').trim().slice(0, 40),
-              fs: parseFloat(getComputedStyle(e).fontSize), ff: getComputedStyle(e).fontFamily, color: getComputedStyle(e).color,
+              ta: getComputedStyle(e).textAlign, full: (e.innerText || '').replace(/\s+/g, ' ').trim(), fs: parseFloat(getComputedStyle(e).fontSize), ff: getComputedStyle(e).fontFamily, color: getComputedStyle(e).color,
               tfs: Math.max(0, ...[e, ...e.querySelectorAll('*')].filter(x => [...x.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).map(x => parseFloat(getComputedStyle(x).fontSize))),
               tff: [e, ...e.querySelectorAll('*')].filter(x => [...x.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).map(x => getComputedStyle(x).fontFamily),
               fss: [...new Set([e, ...e.querySelectorAll('*')].filter(x => [...x.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).map(x => parseFloat(getComputedStyle(x).fontSize)))],
@@ -103,9 +120,9 @@ JS_COLLECT = r"""
     const groups = [...f.querySelectorAll('[data-role="group"]')].map(g => ({
       id: g.id, minimal: g.hasAttribute('data-minimal'), kids: [...g.children].filter(c => c.getBoundingClientRect().height > 0).map(c => {
         if (!c.id) c.id = 'oschk_k_' + Math.random().toString(36).slice(2, 8);
-        return {id: c.id, role: c.dataset.role || '', box: rel(c.getBoundingClientRect())};
+        return {id: c.id, role: c.dataset.role || '', box: rel(c.getBoundingClientRect()), plain: plain(c), list: !!c.closest('[data-list]')};
       })}));
-    return {id: f.id || `frame${fi}`, format: f.dataset.format, w: fr.width, h: fr.height, els, groups};
+    return {id: f.id || `frame${fi}`, format: f.dataset.format, w: fr.width, h: fr.height, els, groups, shapes};
   });
 }
 """
@@ -256,6 +273,44 @@ def contrast_of(bg_png, t, s):
     return float(np.percentile(ratio, 5)), flat  # the worst 5% of the area under the text decides
 
 
+def column(g, fr, s):
+    """Children of a group plus those of the neighbouring groups (Live): splitting one column into two groups must not hide its shape."""
+    if fr['format'] != 'live':
+        return g['kids']
+    col, rest = list(g['kids']), sorted((q for q in fr['groups'] if q is not g and q['kids']), key=lambda q: q['kids'][0]['box']['y'])
+    if not col:
+        return col
+    for q in rest + rest[::-1]:
+        k = q['kids']
+        if k[0] in col:
+            continue
+        top, bot = min(c['box']['y'] for c in col), max(c['box']['b'] for c in col)
+        gap = max(min(c['box']['y'] for c in k) - bot, top - max(c['box']['b'] for c in k))
+        if 0 <= gap < NEAR * s and min(c['box']['x'] for c in k) < max(c['box']['r'] for c in col) and max(c['box']['r'] for c in k) > min(c['box']['x'] for c in col):
+            col = sorted(col + k, key=lambda c: c['box']['y'])
+    return col
+
+
+def widths(kids, byid):
+    """Row widths of a text column, top to bottom; a plashka or card counts as a row."""
+    rows, spans = [], []
+    for c in kids:
+        el = byid.get(c['id'], {})
+        if c['role'] in ('title', 'subtitle', 'text'):
+            rows += el.get('lines', [])
+        elif c['role'] not in ('free', 'arrow'):
+            b0 = c['box']
+            beside = next((i for i, q in enumerate(spans) if min(q['b'], b0['b']) - max(q['y'], b0['y']) > .5 * min(q['b'] - q['y'], b0['b'] - b0['y'])), None)
+            if c['role'] == 'plashka' and beside is not None:  # stands next to a line: one row together
+                q = spans[beside]
+                rows[beside] = max(q['r'], b0['r']) - min(q['x'], b0['x'])
+                continue
+            rows.append(b0['r'] - b0['x'])
+        while len(spans) < len(rows):
+            spans.append(c['box'])
+    return rows
+
+
 async def run(path, frame_sel, outdir):
     from playwright.async_api import async_playwright
     os.makedirs(outdir, exist_ok=True)
@@ -297,16 +352,47 @@ async def run(path, frame_sel, outdir):
                 if e['role'] == 'title' and fr['format'] in STORY and any(abs(t - (TRACK_BIG if max(e['fss']) / s > BIG else TRACK)) > .006 for t in e.get('tr', [])):
                     issues.append(f"A11 трекінг Druk {', '.join(f'{t:g}' for t in e['tr'])}em, у сторіс треба {TRACK:g}em, понад {BIG}px {TRACK_BIG:g}em")
                 # 3. equal lines
-                if e['role'] == 'title' and e.get('sizes', 1) > 2:
+                if e['role'] == 'title' and fr['format'] == 'live' and e.get('sizes', 1) > 1:  # Live: one Druk size per story
+                    issues.append(f"A4 {name}: у заголовку {e['sizes']} різні кеглі, у Live на кадрі Druk лише одного розміру")
+                elif e['role'] == 'title' and e.get('sizes', 1) > 2:
                     issues.append(f"A4 {name}: у заголовку {e['sizes']} різні кеглі, максимум 2 — рівність рядків добирай розбиттям рядків")
                 if e['role'] in ('title', 'text', 'subtitle') and len(e['lines']) > 1 and not (e.get('mixed') and e['role'] != 'title'):  # different sizes = different elements (titles still must be equal)
                     ratio = min(e['lines']) / max(e['lines'])
-                    big = e['role'] == 'title' and fr['format'] in STORY and min(e['fss']) / s > BIG
+                    big = e['role'] == 'title' and (fr['format'] == 'live' or fr['format'] in STORY and min(e['fss']) / s > BIG)  # one size, so the widths may differ
                     need = .7 if big else .95 if e['role'] == 'title' else .8
                     beside = any(q['role'] == 'plashka' and min(q['box']['b'], bx['b']) - max(q['box']['y'], bx['y']) > .8 * (q['box']['b'] - q['box']['y']) and min(q['box']['r'], bx['r']) > max(q['box']['x'], bx['x']) for q in fr['els'])  # a plashka stands in a title row and fills it
                     grows = fr['format'] in STORY and (e['role'] != 'title' or beside) and e['lines'] == sorted(e['lines'])  # each line longer than the one above: a valid shape
                     if ratio < need and not grows:
                         issues.append(f"A4 {name}: рядки нерівні (найкоротший {ratio:.0%} від найдовшого, треба ≥ {need:.0%})")
+            # 3b. stories: title and subtitle of one side stand on one vertical line
+            if fr['format'] in STORY:
+                ts = [e for e in fr['els'] if e['role'] == 'title' and not e['rotated']]
+                for e in [q for q in fr['els'] if q['role'] == 'subtitle' and not q['rotated']]:
+                    for t in ts:
+                        a, c = t['box'], e['box']
+                        centred = any(abs((q['x'] + q['r']) / 2 - axis) <= 2 * T for q in (a, c))
+                        dl, dr = abs(a['x'] - c['x']) / s, abs(a['r'] - c['r']) / s
+                        same_side = ((a['x'] + a['r']) / 2 < axis) == ((c['x'] + c['r']) / 2 < axis)  # framing (top left + bottom right) is fine
+                        if not centred and same_side and min(dl, dr) > 6:
+                            issues.append(f"A13 край заголовка і підзаголовка «{e['text'][:24]}» розходиться на {min(dl, dr):.0f}px: постав їх на одну вертикальну лінію")
+            # 3c. Live: subtitle size and the two plashka shapes
+            if fr['format'] == 'live':
+                area = fr['w'] * fr['h']
+                props = [e for e in fr['els'] if e['role'] in ('plashka', 'content', 'arrow', 'fixed') and not any(t['role'] == 'title' and t['box']['y'] - T <= e['box']['y'] and t['box']['b'] + T >= e['box']['b'] for t in fr['els'])
+                         or e['role'] == 'free' and (e['box']['r'] - e['box']['x']) * (e['box']['b'] - e['box']['y']) < .5 * area]
+                top_title = min((e['box']['y'] for e in fr['els'] if e['role'] == 'title'), default=None)
+                for e in [q for q in fr['els'] if q['role'] == 'subtitle' and 'caveat' not in q['ff'].lower()]:
+                    if e['tfs'] / s < SUB_MIN - .5:
+                        issues.append(f"A14 підзаголовок «{e['text'][:24]}» {e['tfs']/s:.0f}px, у Live не менше {SUB_MIN}")
+                    elif not props and top_title is not None and e['box']['y'] > top_title and abs(e['tfs'] / s - SUB_ALONE) > .5:
+                        issues.append(f"A14 підзаголовок «{e['text'][:24]}» {e['tfs']/s:.0f}px: на кадрі лише людина й текст, треба {SUB_ALONE}")
+                for q in fr['shapes']:
+                    if q['inPara']:
+                        issues.append(f"A16 плашка «{q['text']}» стоїть усередині абзацу й розсуває рядки: винеси її окремим рядком")
+                    if not q['druk'] and not q['pill']:
+                        issues.append(f"A16 «{q['text']}»: текст Gilroy стоїть на прямокутній плашці, маркер — лише для Druk у заголовку, Gilroy — на пігулці (UI-елемент познач data-ui)")
+                    if q['druk'] and q['pill']:
+                        issues.append(f"A16 «{q['text']}»: Druk стоїть на пігулці, треба маркер radius-m")
             # 4. group: gaps, centring in the work zone, clearance to fixed elements
             fixed = [e['box'] for e in fr['els'] if e['role'] == 'fixed']
             for g in fr['groups']:
@@ -352,24 +438,10 @@ async def run(path, frame_sel, outdir):
                     elif want is None and abs(gap / 12 - round(gap / 12)) * 12 > TOL:
                         issues.append(f"A2 відстань між елементами групи {gap:.0f} не кратна 12")
                 if fr['format'] in STORY:
-                    rows, spans = [], []
-                    for c in kids:
-                        el = byid.get(c['id'], {})
-                        if c['role'] in ('title', 'subtitle', 'text'):
-                            rows += el.get('lines', [])
-                        elif c['role'] not in ('free', 'arrow'):
-                            b0 = c['box']
-                            beside = next((i for i, q in enumerate(spans) if min(q['b'], b0['b']) - max(q['y'], b0['y']) > .5 * min(q['b'] - q['y'], b0['b'] - b0['y'])), None)
-                            if c['role'] == 'plashka' and beside is not None:  # stands next to a line: one row together
-                                q = spans[beside]
-                                rows[beside] = max(q['r'], b0['r']) - min(q['x'], b0['x'])
-                                continue
-                            rows.append(b0['r'] - b0['x'])
-                        while len(spans) < len(rows):
-                            spans.append(c['box'])
+                    rows = widths(column(g, fr, s), byid)
                     dips = [i for i in range(1, len(rows) - 1) if rows[i] < .9 * max(rows[:i]) and max(rows[i + 1:]) > 1.1 * rows[i]]
                     if len(rows) <= 3:  # three lines may dip a little, but not by a third
-                        dips = [i for i in dips if rows[i] < .67 * min(max(rows[:i]), max(rows[i + 1:]))]
+                        dips = [i for i in dips if rows[i] < .67 * max(rows[:i])]
                     peaks = [i for i in range(1, len(rows) - 1) if max(rows[:i]) < .7 * rows[i] and max(rows[i + 1:]) < .7 * rows[i]]
                     if peaks:
                         issues.append(f"A8 «короткий → довгий → короткий» ({' → '.join(f'{r/s:.0f}' for r in rows)}): рядки лише довшають, лише коротшають або майже рівні")
@@ -379,10 +451,26 @@ async def run(path, frame_sel, outdir):
                             issues.append(f"A12 плашка «{el['text'][:24]}» нахилена, але ні на що не заходить: постав рівно або трохи заведи на сусідній елемент")
                     if dips:
                         issues.append(f"A8 перепади ширини рядків ({' → '.join(f'{r/s:.0f}' for r in rows)}): кожен наступний трохи довший, або всі майже рівні, або рядків лише три з невеликим перепадом; картки й плашки теж рахуються")
-                    for a, c in zip(kids, kids[1:]):
-                        x, y = byid.get(a['id']), byid.get(c['id'])
-                        if x and y and {x['role'], y['role']} <= {'subtitle', 'text'} and x['ff'] == y['ff'] and x['color'] == y['color'] and abs(x['fs'] - y['fs']) > .5:
-                            issues.append(f"A9 «{x['text'][:20]}» і «{y['text'][:20]}» відрізняються лише розміром: винеси одне на плашку чи в UI-елемент")
+                    col = column(g, fr, s)
+                    for a, c in zip(col, col[1:]):  # neighbours: compare only the text that is not on a plashka
+                        if (a['list'] and c['list']) or c['box']['y'] - a['box']['b'] > NEAR * s:
+                            continue
+                        for x in a['plain']:
+                            for y in c['plain']:
+                                if 'druk' in x['ff'].lower() or x['ff'] != y['ff'] or x['color'] != y['color']:
+                                    continue
+                                n1, n2 = (byid.get(k['id'], {}).get('text', '')[:20].replace('\n', ' ') or k['role'] for k in (a, c))
+                                if abs(x['fs'] - y['fs']) > .5:
+                                    issues.append(f"A9 «{n1}» і «{n2}» відрізняються лише розміром (плашка на одному слові не рахується): вирівняй розмір і об'єднай у блок або винеси одне на плашку чи в UI-елемент")
+                                elif fr['format'] == 'live':
+                                    issues.append(f"A9 «{n1}» і «{n2}» оформлені однаково, але це не один блок і не список (data-list): об'єднай їх в один абзац або оформи по-різному")
+                    for c in col:
+                        el = byid.get(c['id'], {})
+                        if fr['format'] == 'live' and c['role'] == 'plashka' and re.search(r'пиш[іи]|директ', el.get('full', '').lower()):
+                            if any(k['box']['y'] > c['box']['b'] and k['role'] not in ('free', 'arrow') for k in col):
+                                issues.append(f"A17 заклик «{el['text'][:24]}» не останній у блоці: під ним нічого не став")
+                            if rows and (c['box']['r'] - c['box']['x']) < max(rows) - 2 * T:
+                                issues.append(f"A17 заклик «{el['text'][:24]}» вужчий за текст над ним ({(c['box']['r'] - c['box']['x'])/s:.0f} < {max(rows)/s:.0f}): він має бути найширшим")
                 top_lim, bot_lim = safe['y'], safe['b']
                 for fx in fixed:
                     if fx['b'] <= gb['y']:
@@ -463,6 +551,7 @@ async def run(path, frame_sel, outdir):
                         issues.append(f"A6 контраст «{t['text'][:24]}» = {cr:.1f}:1, треба ≥ {need}:1 ({'рівний колір' if flat else 'фото / неоднорідне тло'}, по найгіршій ділянці під текстом)")
                 if lows:
                     ok.append(f"контраст тексту: мінімум {min(lows):.1f}:1 ({len(lows)} текстів)")
+            issues = list(dict.fromkeys(issues))
             # overlay with grid
             over = os.path.join(outdir, f"{fr['id']}_grid.png")
             await pg.evaluate("""([sel, L, R, safe]) => {
@@ -477,6 +566,15 @@ async def run(path, frame_sel, outdir):
             await pg.locator('#' + fr['id'] if not frame_sel else frame_sel).screenshot(path=over)
             await pg.evaluate("document.getElementById('oschk_overlay').remove()")
             report.append({'frame': fr['id'], 'format': fr['format'], 'pass': not issues, 'issues': issues, 'ok': ok, 'overlay': over})
+        # 7a. Live: at most two centred stories in a row
+        run_c = []
+        for fr in frames:
+            t = next((e for e in fr['els'] if e['role'] == 'title'), None)
+            run_c = run_c + [fr['id']] if fr['format'] == 'live' and t and t['ta'] == 'center' else []
+            if len(run_c) > 2:
+                for r in report:
+                    if r['frame'] == fr['id']:
+                        r['issues'].append(f"A15 {len(run_c)}-тя сторіс поспіль по центру ({', '.join(run_c)}): максимум дві, цю вирівняй по стороні"); r['pass'] = False
         # 8. one title size across a series of stories, except the first frame; no title above MAX_TITLE
         sizes = [(fr['id'], {round(v / (fr['w'] / 1080)) for v in e['fss']}) for fr in frames if fr['format'] in STORY for e in fr['els'] if e['role'] == 'title' and 'druk' in ''.join(e['tff']).lower()]
         for i, v in sizes:

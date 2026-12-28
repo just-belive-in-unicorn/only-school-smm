@@ -128,8 +128,8 @@ body{background:#222;display:flex;gap:40px;padding:40px}
 Атрибут data-minimal на групі (фінальний заклик, обкладинка) знижує поріг заповнення з 2/3 до 40%.
 Перевірки: A5 поля й сліпі зони · A1 колонки · A0 група (60 / 36 видимих / 72, центр і заповнення; Live — без центру й заповнення) ·
 A2 кратність 12 · A3 центр тексту в плашці (пілюлі — без кутів; малі літери в сторіс і рекламі 9:16 — за висотою малих) · A4 рівні рядки (заголовок ≥ 95%, у Live ≥ 70%, текст ≥ 80%, ≤ 2 кеглі в заголовку, у Live — один) ·
-A7 стрілки з зазором ≥ 12px · A8 сторіс: без перепадів ширини рядків, плашок і карток, один кегль заголовка в серії · A9 сторіс: сусідні тексти не відрізняються лише розміром · A10 плашка не тісніша за таблицю розмірів; реклама 9:16: нижче y 1248 — лише кнопка · A11 сторіс: трекінг Druk −0.05em, понад 140px −0.07em · A12 сторіс: нахилена плашка заходить на сусідній елемент · A13 сторіс: край заголовка = край підзаголовка · A14 Live: підзаголовок від 40px, на кадрі лише з людиною й текстом — 48px · A15 Live: по центру не більше двох сторіс поспіль · A16 Live: маркер лише для Druk, Gilroy на пігулці, плашка не стоїть усередині абзацу · A17 Live: заклик на пігулці — останній і найширший. · A18 сторіс: кодове слово в лапках, жирний Gilroy лише на ньому · A19 Live: Gilroy на кадрі одного розміру (підписи до 30px, UI й скриншоти не рахуються)
-Сторіс: відступи в блоці — 36 на око (A0); Live: один рядок на плашці (A20), плашки не ближче 96px одна під одною (A21). Стікер Instagram, бульбашка чату, скриншот — атрибут data-native.
+A7 стрілки з зазором ≥ 12px · A8 сторіс: без перепадів ширини рядків, плашок і карток, один кегль заголовка в серії · A9 сторіс: сусідні тексти не відрізняються лише розміром · A10 плашка не тісніша за таблицю розмірів; реклама 9:16: нижче y 1248 — лише кнопка · A11 сторіс: трекінг Druk −0.05em · A12 сторіс: нахилена плашка заходить на сусідній елемент · A13 сторіс: край заголовка = край підзаголовка · A14 Live: підзаголовок від 40px, на кадрі лише з людиною й текстом — 48px · A15 Live: по центру не більше двох сторіс поспіль · A16 Live: маркер лише для Druk, Gilroy на пігулці, плашка не стоїть усередині абзацу · A17 Live: заклик на пігулці — останній і найширший. · A18 сторіс: кодове слово в лапках, жирний Gilroy лише на ньому · A19 Live: Gilroy на кадрі одного розміру (підписи до 30px, UI й скриншоти не рахуються)
+Сторіс: відступи в блоці — 36 на око (A0); Live: один рядок на плашці (A20), плашки не ближче 96px одна під одною (A21). Заголовок сторіс — до 140px (A8), з одного слова — без маркера (A22). Стікер Instagram, бульбашка чату, скриншот — атрибут data-native.
 A6: контраст кожного тексту з тим, що під ним на рендері, — ≥ 4.5:1 по найгірших 5% площі під рядком (на фото й неоднорідному тлі — для будь-якого кегля; 3:1 лише для тексту від 48px на рівному кольорі-токені, у сторіс — і для Gilroy Medium від 36px на плашці); тінь тексту враховується, емодзі — ні.
 """
 import argparse, asyncio, json, os, re, sys
@@ -157,8 +157,8 @@ PILLS = 96  # Live: two pills one under the other need at least this much air (R
 DESC = .2  # Gilroy descenders, all formats except stories: a lead-in above the title sits SUB_GAP + DESC * its size away from its baseline, so the visible gap equals the one under the title
 STORY = ('live', 'story')
 TILT_LAP = 15  # a tilted plashka above a story title may cover the tops of its letters by this much
-TRACK, TRACK_BIG = -0.05, -0.07  # Druk tracking in stories, em: up to BIG px / above it (01-foundations)
-BIG, MAX_TITLE = 140, 200  # Druk in stories: above BIG = a big title on a mostly empty photo; MAX_TITLE is the limit (README 34)
+TRACK = -0.05  # Druk tracking in stories, em (01-foundations)
+MAX_TITLE = 140  # Druk in stories: the largest title size (README 34)
 TALL = STORY + ('ad-story',)  # 9:16 frames: lowercase plashka text is centred by its x-height
 AD_LOW = 1248  # ads 9:16: only the CTA (data-role="plashka") may stand below this line
 PILL_H = ((28, 48), (36, 60), (44, 72), (64, 96))  # text size -> minimum plashka height (01-foundations, «Плашки»)
@@ -486,8 +486,8 @@ async def run(path, frame_sel, outdir):
                     sym = abs(cx - axis) <= T
                     if not sym and not (near(bx['x'], L, T) and near(bx['r'], R, T)):
                         issues.append(f"A1 {name}: краї {bx['x']/s:.0f}…{bx['r']/s:.0f} не на колонках і блок не по центру")
-                if e['role'] == 'title' and fr['format'] in STORY and any(abs(t - (TRACK_BIG if max(e['fss']) / s > BIG else TRACK)) > .006 for t in e.get('tr', [])):
-                    issues.append(f"A11 трекінг Druk {', '.join(f'{t:g}' for t in e['tr'])}em, у сторіс треба {TRACK:g}em, понад {BIG}px {TRACK_BIG:g}em")
+                if e['role'] == 'title' and fr['format'] in STORY and any(abs(t - TRACK) > .006 for t in e.get('tr', [])):
+                    issues.append(f"A11 трекінг Druk {', '.join(f'{t:g}' for t in e['tr'])}em, у сторіс треба {TRACK:g}em")
                 # 3. equal lines
                 if e['role'] == 'title' and fr['format'] == 'live' and e.get('sizes', 1) > 1:  # Live: one Druk size per story
                     issues.append(f"A4 {name}: у заголовку {e['sizes']} різні кеглі, у Live на кадрі Druk лише одного розміру")
@@ -495,7 +495,7 @@ async def run(path, frame_sel, outdir):
                     issues.append(f"A4 {name}: у заголовку {e['sizes']} різні кеглі, максимум 2 — рівність рядків добирай розбиттям рядків")
                 if e['role'] in ('title', 'text', 'subtitle') and len(e['lines']) > 1 and not (e.get('mixed') and e['role'] != 'title'):  # different sizes = different elements (titles still must be equal)
                     ratio = min(e['lines']) / max(e['lines'])
-                    big = e['role'] == 'title' and (fr['format'] == 'live' or fr['format'] in STORY and min(e['fss']) / s > BIG)  # one size, so the widths may differ
+                    big = e['role'] == 'title' and fr['format'] == 'live'  # one size, so the widths may differ
                     need = .7 if big else .95 if e['role'] == 'title' else .8
                     beside = any(q['role'] == 'plashka' and min(q['box']['b'], bx['b']) - max(q['box']['y'], bx['y']) > .8 * (q['box']['b'] - q['box']['y']) and min(q['box']['r'], bx['r']) > max(q['box']['x'], bx['x']) for q in fr['els'])  # a plashka stands in a title row and fills it
                     grows = fr['format'] in STORY and (e['role'] != 'title' or beside) and e['lines'] == sorted(e['lines'])  # each line longer than the one above: a valid shape
@@ -518,6 +518,12 @@ async def run(path, frame_sel, outdir):
                     issues.append(f"A18 кодове слово {m} без лапок: пиши «{m}»")
                 for t in dict.fromkeys(fr['bold']):
                     issues.append(f"A18 «{t}»: жирний Gilroy дозволений лише на кодовому слові в лапках")
+            # 3b4. stories: a one-word title has nothing to highlight, so it never stands on a marker (a date or a number may)
+            if fr['format'] in STORY:
+                for e in [q for q in fr['els'] if q['role'] == 'title']:
+                    w = e['full'].split()
+                    if len(w) == 1 and not re.search(r'\d', w[0]) and any(q['druk'] and q['text'] == w[0][:24] for q in fr['shapes']):
+                        issues.append(f"A22 заголовок «{w[0]}» з одного слова стоїть на маркері: виділяти нічого, постав його просто на фото")
             # 3b3. Live: one Gilroy size per story
             if fr['format'] == 'live':
                 gs = sorted({round(g / s) for g in fr['gilroy'] if g / s > CAPTION + .5})

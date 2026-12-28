@@ -171,13 +171,15 @@ JS_COLLECT = r"""
     const fr = f.getBoundingClientRect();
     const k = fr.width / parseFloat(f.dataset.w || fr.width);
     const rel = r => ({x: (r.left - fr.left), y: (r.top - fr.top), r: (r.right - fr.left), b: (r.bottom - fr.top)});
-    const lines = el => {
+    const lines = (el, marks) => {  // marks: a row on a marker is as wide as the marker
       // text nodes only: a Range over the element also returns the boxes of block children, stretched to the container
       const rs = [], tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       while (tw.nextNode()) {
         if (!tw.currentNode.textContent.trim()) continue;
         const rg = document.createRange(); rg.selectNodeContents(tw.currentNode);
-        rs.push(...[...rg.getClientRects()].filter(r => r.width > 2 && r.height > 2));
+        let m = marks ? tw.currentNode.parentElement : null; while (m && m !== el && !filled(m)) m = m.parentElement;
+        const mb = m && m !== el ? m.getBoundingClientRect() : null;
+        rs.push(...[...rg.getClientRects()].filter(r => r.width > 2 && r.height > 2).map(r => mb ? {top: r.top, height: r.height, left: Math.min(r.left, mb.left), right: Math.max(r.right, mb.right)} : r));
       }
       // merge rects on the same line
       const L = [];
@@ -213,7 +215,7 @@ JS_COLLECT = r"""
       if (!e.id) e.id = `oschk_${fi}_${i}`;
       const parentGroup = e.closest('[data-role="group"]');
       return {id: e.id, role: e.dataset.role, rotated: e.hasAttribute('data-rotated') || (e.dataset.role === 'plashka' && Math.abs(new DOMMatrix(getComputedStyle(e).transform).b) > .001),
-              box: rel(e.dataset.role === 'arrow' ? inkBox(e) : e.getBoundingClientRect()), lines: lines(e),
+              box: rel(e.dataset.role === 'arrow' ? inkBox(e) : e.getBoundingClientRect()), lines: lines(e), rowW: lines(e, true),
               inGroup: parentGroup && parentGroup !== e ? parentGroup.id || null : null,
               text: (e.innerText || '').trim().slice(0, 40),
               ta: getComputedStyle(e).textAlign, full: (e.innerText || '').replace(/\s+/g, ' ').trim(), fs: parseFloat(getComputedStyle(e).fontSize), ff: getComputedStyle(e).fontFamily, color: getComputedStyle(e).color,
@@ -419,7 +421,7 @@ def widths(kids, byid):
     for c in kids:
         el = byid.get(c['id'], {})
         if c['role'] in ('title', 'subtitle', 'text'):
-            rows += el.get('lines', [])
+            rows += el.get('rowW') or el.get('lines', [])
         elif c['role'] not in ('free', 'arrow'):
             b0 = c['box']
             beside = next((i for i, q in enumerate(spans) if min(q['b'], b0['b']) - max(q['y'], b0['y']) > .5 * min(q['b'] - q['y'], b0['b'] - b0['y'])), None)

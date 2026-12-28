@@ -61,9 +61,9 @@ HTML-полотно в розмірі формату, одне полотно = 
 На полотні: `data-format` (post · carousel · story · live · square · ad-feed · ad-square · ad-story · yt · reels) і `data-w` (ширина формату). `data-rotated` — повернутий елемент (без перевірки колонок); `data-minimal` на групі — фінальний заклик чи обкладинка (поріг заповнення 40% замість 65%).
 
 Головні правила верстки (повністю — у системі):
-- **Головна група:** заголовок → 60px → зміст (підводка — 36 видимих, однаково над і під заголовком; підводка над заголовком — на 0,2 її кегля більше від базової лінії (виносні): 44 для 40px); група по центру робочої зони; робоча зона = поля формату мінус закріплені елементи й 72px від кожного.
+- **Головна група:** заголовок → 60px → зміст (підводка — 36 видимих, однаково над і під заголовком; підводка над заголовком — на 0,2 її кегля більше від базової лінії (виносні): 44 для 40px; у сторіс — 36 на око: від базової лінії до верху малих літер, у Druk до верху великих, у плашки до видимого краю (README 56)); група по центру робочої зони; робоча зона = поля формату мінус закріплені елементи й 72px від кожного.
 - Краї блоків — на колонках сітки або симетрично відносно осі; відстані кратні 12; текст у плашках по центру (Gilroy — `padding-top: 0.076em`; малі літери на плашці в сторіс — `0.056em`); рядки в блоці рівні.
-- Сторіс Live (README 47–55): на першій — реакція чи опитування в зоні великого пальця; увесь Gilroy одного розміру; великий текстовий блок унизу; нічого громіздкого над людьми; відгуки компактною групою; `main` предмета переважає `accent`; один великий білий блок на кадр; опитування й тест — стікером Instagram, не власними кнопками; текст на дошку чи аркуш у фото — лише якщо вони порожні або так сказано в ТЗ.
+- Сторіс Live (README 47–61): на першій — реакція чи опитування в зоні великого пальця; увесь Gilroy одного розміру; великий текстовий блок унизу; нічого громіздкого над людьми; відгуки компактною групою; `main` предмета переважає `accent`; один великий білий блок на кадр; опитування й тест — стікером Instagram, не власними кнопками; текст на дошку чи аркуш у фото — лише якщо вони порожні або так сказано в ТЗ; на плашці один рядок, дві плашки не поруч; відсоток — смугою чи кільцем точно за числом; викладач у центрі відкритий, елементи врівноважені навколо; фраза поруч із закликом оформлена інакше; обличчя у відео світле, фото не розмивай.
 - Жирного Gilroy немає (Medium, у сторіс — Regular; виняток — кодове слово заклику); Caveat — не більше 2–3 слів; дудлів немає; стрілки — тонкі SVG 2.5px; градієнти — лише з токенів `gradient` свого предмета; без свайпів (виняток — README 9) і нумерації; без крапок на тлі.
 
 Мінімальний приклад полотна (допис-карусель, П-С1):
@@ -129,6 +129,7 @@ body{background:#222;display:flex;gap:40px;padding:40px}
 Перевірки: A5 поля й сліпі зони · A1 колонки · A0 група (60 / 36 видимих / 72, центр і заповнення; Live — без центру й заповнення) ·
 A2 кратність 12 · A3 центр тексту в плашці (пілюлі — без кутів; малі літери в сторіс і рекламі 9:16 — за висотою малих) · A4 рівні рядки (заголовок ≥ 95%, у Live ≥ 70%, текст ≥ 80%, ≤ 2 кеглі в заголовку, у Live — один) ·
 A7 стрілки з зазором ≥ 12px · A8 сторіс: без перепадів ширини рядків, плашок і карток, один кегль заголовка в серії · A9 сторіс: сусідні тексти не відрізняються лише розміром · A10 плашка не тісніша за таблицю розмірів; реклама 9:16: нижче y 1248 — лише кнопка · A11 сторіс: трекінг Druk −0.05em, понад 140px −0.07em · A12 сторіс: нахилена плашка заходить на сусідній елемент · A13 сторіс: край заголовка = край підзаголовка · A14 Live: підзаголовок від 40px, на кадрі лише з людиною й текстом — 48px · A15 Live: по центру не більше двох сторіс поспіль · A16 Live: маркер лише для Druk, Gilroy на пігулці, плашка не стоїть усередині абзацу · A17 Live: заклик на пігулці — останній і найширший. · A18 сторіс: кодове слово в лапках, жирний Gilroy лише на ньому · A19 Live: Gilroy на кадрі одного розміру (підписи до 30px, UI й скриншоти не рахуються)
+Сторіс: відступи в блоці — 36 на око (A0); Live: один рядок на плашці (A20), плашки не ближче 96px одна під одною (A21). Стікер Instagram, бульбашка чату, скриншот — атрибут data-native.
 A6: контраст кожного тексту з тим, що під ним на рендері, — ≥ 4.5:1 по найгірших 5% площі під рядком (на фото й неоднорідному тлі — для будь-якого кегля; 3:1 лише для тексту від 48px на рівному кольорі-токені, у сторіс — і для Gilroy Medium від 36px на плашці); тінь тексту враховується, емодзі — ні.
 """
 import argparse, asyncio, json, os, re, sys
@@ -150,7 +151,10 @@ FORMATS = {
 TOL = 2
 TITLE_GAP, SUB_GAP, CLEAR = 60, 36, 72
 LEAD_GAP = 28  # stories: a lead-in that shares its row with a tilted plashka, from its baseline to the title
-DESC = .2  # Gilroy descenders: a lead-in above the title sits SUB_GAP + DESC * its size away from its baseline, so the visible gap equals the one under the title
+XTOP = .2  # Gilroy: x-height is this much of the size below cap height; in stories gaps are counted to the lowercase letters
+BLOCKS = 72  # stories: separate blocks stand at least this far apart
+PILLS = 96  # Live: two pills one under the other need at least this much air (README 56)
+DESC = .2  # Gilroy descenders, all formats except stories: a lead-in above the title sits SUB_GAP + DESC * its size away from its baseline, so the visible gap equals the one under the title
 STORY = ('live', 'story')
 TILT_LAP = 15  # a tilted plashka above a story title may cover the tops of its letters by this much
 TRACK, TRACK_BIG = -0.05, -0.07  # Druk tracking in stories, em: up to BIG px / above it (01-foundations)
@@ -171,13 +175,15 @@ JS_COLLECT = r"""
     const fr = f.getBoundingClientRect();
     const k = fr.width / parseFloat(f.dataset.w || fr.width);
     const rel = r => ({x: (r.left - fr.left), y: (r.top - fr.top), r: (r.right - fr.left), b: (r.bottom - fr.top)});
-    const lines = el => {
+    const lines = (el, marks) => {  // marks: a row on a marker is as wide as the marker
       // text nodes only: a Range over the element also returns the boxes of block children, stretched to the container
       const rs = [], tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       while (tw.nextNode()) {
         if (!tw.currentNode.textContent.trim()) continue;
         const rg = document.createRange(); rg.selectNodeContents(tw.currentNode);
-        rs.push(...[...rg.getClientRects()].filter(r => r.width > 2 && r.height > 2));
+        let m = marks ? tw.currentNode.parentElement : null; while (m && m !== el && !filled(m)) m = m.parentElement;
+        const mb = m && m !== el ? m.getBoundingClientRect() : null;
+        rs.push(...[...rg.getClientRects()].filter(r => r.width > 2 && r.height > 2).map(r => mb ? {top: r.top, height: r.height, left: Math.min(r.left, mb.left), right: Math.max(r.right, mb.right)} : r));
       }
       // merge rects on the same line
       const L = [];
@@ -209,11 +215,20 @@ JS_COLLECT = r"""
       return {text: e.innerText.trim().replace(/\s+/g, ' ').slice(0, 24), druk: texts(e).every(t => /druk/i.test(getComputedStyle(t).fontFamily)), h: b.height,
               pill: parseFloat(getComputedStyle(e).borderTopLeftRadius) >= b.height / 2 - 1, inPara: !!par && lines(par).length > 1};
     });
+    const isPill = e => {  // one line of text on a fully rounded fill
+      const b = e.getBoundingClientRect();
+      return filled(e) && b.height <= 100 * k && parseFloat(getComputedStyle(e).borderTopLeftRadius) >= b.height / 2 - 1 && texts(e).length > 0 && lines(e).length === 1;
+    };
+    const top = e => { let p = e.parentElement; while (p && p !== f) { if (filled(p) && !p.closest('[data-role="free"]')) return false; p = p.parentElement; } return true; };
+    const pills = [...f.querySelectorAll('*')].filter(e => isPill(e) && top(e)).map(e => ({box: rel(e.getBoundingClientRect()), text: e.innerText.trim().replace(/\s+/g, ' ').slice(0, 24)}));
+    // a paragraph on a fill: Instagram stickers, chat bubbles and screenshots carry data-native, cards built of blocks are UI
+    const inline = e => [...e.querySelectorAll('*')].every(x => /inline|contents/.test(getComputedStyle(x).display) || x.tagName === 'BR' || !x.textContent.trim() || (x.parentElement === e && e.children.length === 1));
+    const paras = [...f.querySelectorAll('*')].filter(e => filled(e) && !e.closest('[data-native],[data-role="free"],svg') && texts(e).length && lines(e).length > 1 && inline(e)).map(e => e.innerText.trim().replace(/\s+/g, ' ').slice(0, 30));
     const els = [...f.querySelectorAll('[data-role]')].map((e, i) => {
       if (!e.id) e.id = `oschk_${fi}_${i}`;
       const parentGroup = e.closest('[data-role="group"]');
       return {id: e.id, role: e.dataset.role, rotated: e.hasAttribute('data-rotated') || (e.dataset.role === 'plashka' && Math.abs(new DOMMatrix(getComputedStyle(e).transform).b) > .001),
-              box: rel(e.dataset.role === 'arrow' ? inkBox(e) : e.getBoundingClientRect()), lines: lines(e),
+              box: rel(e.dataset.role === 'arrow' ? inkBox(e) : e.getBoundingClientRect()), lines: lines(e), rowW: lines(e, true), pill: e.dataset.role === 'plashka' || isPill(e),
               inGroup: parentGroup && parentGroup !== e ? parentGroup.id || null : null,
               text: (e.innerText || '').trim().slice(0, 40),
               ta: getComputedStyle(e).textAlign, full: (e.innerText || '').replace(/\s+/g, ' ').trim(), fs: parseFloat(getComputedStyle(e).fontSize), ff: getComputedStyle(e).fontFamily, color: getComputedStyle(e).color,
@@ -244,7 +259,7 @@ JS_COLLECT = r"""
       .map(e => e.textContent.trim()).filter(t => !/^«[^»]+»$/.test(t)).map(t => t.slice(0, 24));
     // Live: Gilroy of one size; UI elements, screenshots and small captions do not count
     const gilroy = [...new Set(texts(f).filter(e => !e.closest('[data-role="free"],[data-role="content"],[data-role="fixed"],[data-ui],svg') && /gilroy/i.test(getComputedStyle(e).fontFamily)).map(e => Math.round(parseFloat(getComputedStyle(e).fontSize))))];
-    return {id: f.id || `frame${fi}`, gilroy, format: f.dataset.format, w: fr.width, h: fr.height, els, groups, shapes, bold};
+    return {id: f.id || `frame${fi}`, gilroy, format: f.dataset.format, w: fr.width, h: fr.height, els, groups, shapes, bold, pills, paras};
   });
 }
 """
@@ -419,7 +434,7 @@ def widths(kids, byid):
     for c in kids:
         el = byid.get(c['id'], {})
         if c['role'] in ('title', 'subtitle', 'text'):
-            rows += el.get('lines', [])
+            rows += el.get('rowW') or el.get('lines', [])
         elif c['role'] not in ('free', 'arrow'):
             b0 = c['box']
             beside = next((i for i, q in enumerate(spans) if min(q['b'], b0['b']) - max(q['y'], b0['y']) > .5 * min(q['b'] - q['y'], b0['b'] - b0['y'])), None)
@@ -519,6 +534,14 @@ async def run(path, frame_sel, outdir):
                         issues.append(f"A14 підзаголовок «{e['text'][:24]}» {e['tfs']/s:.0f}px, у Live не менше {SUB_MIN}")
                     elif not props and top_title is not None and e['box']['y'] > top_title and abs(e['tfs'] / s - SUB_ALONE) > .5:
                         issues.append(f"A14 підзаголовок «{e['text'][:24]}» {e['tfs']/s:.0f}px: на кадрі лише людина й текст, треба {SUB_ALONE}")
+                for t in fr['paras']:
+                    issues.append(f"A20 «{t}»: на плашці більше одного рядка, у Live — лише один; решту винеси звичайним текстом (стікер Instagram чи бульбашку чату познач data-native)")
+                for i, p in enumerate(fr['pills']):
+                    for q in fr['pills'][i + 1:]:
+                        u, d = sorted((p, q), key=lambda z: z['box']['y'])
+                        air = (d['box']['y'] - u['box']['b']) / s
+                        if min(u['box']['r'], d['box']['r']) > max(u['box']['x'], d['box']['x']) and -T <= air < PILLS - TOL:
+                            issues.append(f"A21 плашки «{u['text']}» і «{d['text']}» стоять надто близько ({air:.0f}px, треба ≥ {PILLS}): рознеси їх або лиши одну")
                 for q in fr['shapes']:
                     if q['inPara']:
                         issues.append(f"A16 плашка «{q['text']}» стоїть усередині абзацу й розсуває рядки: винеси її окремим рядком")
@@ -535,16 +558,20 @@ async def run(path, frame_sel, outdir):
                 kids = g['kids']
                 for a, c in zip(kids, kids[1:]):
                     gap = (c['box']['y'] - a['box']['b']) / s
-                    if fr['format'] in STORY and c['role'] == 'plashka' and a['role'] in ('title', 'subtitle') and not byid[c['id']]['rotated']:
-                        # a subtitle on a plashka: count to its letters, not to the plashka edge
-                        el = byid[c['id']]
-                        shot = os.path.join(outdir, f"{fr['id']}_{el['id']}.png")
-                        await pg.locator('#' + el['id']).screenshot(path=shot)
-                        pad = plashka_center(shot, el['tfs'], (el['tff'] or [''])[0], el.get('rad', 0) * s)
-                        if pad:
-                            gap += pad['t'] / s
-                            if abs(gap - SUB_GAP) > TOL:
-                                issues.append(f"A0 відстань {a['role']} → текст на плашці = {gap:.0f}, треба {SUB_GAP} (до літер, край плашки не рахуємо)")
+                    ea, ec = byid.get(a['id'], {}), byid.get(c['id'], {})
+                    pa, pc = ea.get('pill') and not ea.get('rotated'), ec.get('pill') and not ec.get('rotated')
+                    words = ('title', 'subtitle', 'text')
+                    beside = a['role'] == 'subtitle' and c['role'] == 'title' and any(k['role'] == 'plashka' and min(k['box']['b'], a['box']['b']) - max(k['box']['y'], a['box']['y']) > .5 * (a['box']['b'] - a['box']['y']) for k in kids)
+                    if fr['format'] in STORY and not beside and ((a['role'] in words and pc) or (pa and c['role'] in words) or {a['role'], c['role']} == {'title', 'subtitle'}):
+                        # stories: one optical gap inside a block — baseline, lowercase tops, Druk caps, the visible edge of a plashka
+                        if gap < -T:
+                            continue  # they stand in one row
+                        if c['role'] in ('subtitle', 'text') and not pc and 'gilroy' in ec['ff'].lower():
+                            gap += XTOP * ec['tfs'] / s
+                        if c['role'] == 'title' and not pa:
+                            gap += ec.get('markPad', 0) / s  # a title on a marker: to the letters, the marker is a part of the title
+                        if abs(gap - SUB_GAP) > TOL and not (gap >= BLOCKS - TOL and (pa or pc)):
+                            issues.append(f"A0 відстань {a['role']} → {c['role']} = {gap:.0f}, треба {SUB_GAP} на око (до малих літер, а в плашки до видимого краю) або ≥ {BLOCKS} між окремими блоками")
                         continue
                     if (a['role'], c['role']) == ('title', 'subtitle'):
                         want = SUB_GAP

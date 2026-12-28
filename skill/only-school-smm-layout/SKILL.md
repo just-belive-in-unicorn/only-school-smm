@@ -102,6 +102,7 @@ body{background:#222;display:flex;gap:40px;padding:40px}
 1. Збережи скрипт нижче як `os_check.py` (один раз за сесію). Потрібні `playwright` і `Pillow` (`pip install playwright pillow --break-system-packages`; браузер — `playwright install chromium` або змінна `CHROME` зі шляхом до Chrome).
 2. `python3 os_check.py layout.html --out check` — перевіряє кожне полотно: розмір полотна; поля й сліпі зони (A5); колонки — краї на колонках або блок симетричний (A1); головна група — заголовок → 60 → зміст, заголовок ↔ підводка 36 видимих зверху й знизу (підводка над заголовком — на 0,2 її кегля більше від базової лінії (виносні): 44 для 40px), ≥ 72 до закріплених, центр робочої зони й заповнення ≥ 65% (з `data-minimal` — 40%) (A0; для Live центр і заповнення не перевіряються — групу ставить фото); кратність 12 відстаней у групі (A2); центр тексту в плашках за пікселями ±2px, разом із пілюлями (A3); рівні рядки — заголовок ≥ 95%, текст і підводка ≥ 80%, у заголовку не більше 2 кеглів, у Live — один кегль і рядки ≥ 70% (A4); контраст кожного тексту з тим, що під ним, ≥ 4.5:1 по найгіршій ділянці, 3:1 лише для тексту від 48px на рівному кольорі (A6); стрілки не перетинають і не торкаються інших елементів, зазор ≥ 12px (A7). Код виходу 0 — усе ✓.
 3. Кожен ✗ виправ і запусти знову, поки не буде ✓. Сітку-накладку `check/<кадр>_grid.png` подивись сам (Read): колонки, поля, баланс.
+   У сторіс: якщо головний елемент кадру — один скрін, постав на ньому `data-main-shot`, інакше скрипт не перевірить ширину заголовка (A24, README 67). Плашку-маркер у заголовку верстай окремим рядком: поля рахуй від видимих літер (`text-box: trim-both cap alphabetic` на тексті всередині), відстань до сусіднього рядка — від краю плашки (A23, README 66).
 4. Потім очима — те, чого скрипт не бачить: текст у Gilroy починається з малої літери (крім власних назв, абревіатур і дослівних цитат); текст не на обличчях; контраст на стиках (A6 міряє, але кольоровий акцент на строкатому фото перевір ще й очима — не проходить — інша ділянка → тінь тексту → у сторіс, де текст вище чи нижче за обличчя, — м'який градієнт суто зверху чи знизу (обличчя світле; бічного й кутового не роби), де текст на рівні обличчя або обличчя немає, — затемнення всього кадру (від 20% до 50%, найменше, що проходить A6) → лише потім кольоровий блюр предмета; чорний блюр і плашка-латка — ні); ієрархія (одне головне); жива деталь має функцію; Caveat ≤ 3 слів; одне речення — одна плашка (не дві плашки різних кольорів); капс не в сусідніх рівнях ієрархії (капс-заголовок → підзаголовок / ремарка малими, навіть якщо в брифі вони капсом); тексти з брифу дослівно (крім регістру за цим правилом); пункти рівнів B і C з `08-checklist.md`.
 5. Рендер PNG кожного кадру в точному розмірі формату (Playwright, `device_scale_factor` 1; для YouTube — 2560×1440 або 1280×720).
 
@@ -129,7 +130,7 @@ body{background:#222;display:flex;gap:40px;padding:40px}
 Перевірки: A5 поля й сліпі зони · A1 колонки · A0 група (60 / 36 видимих / 72, центр і заповнення; Live — без центру й заповнення) ·
 A2 кратність 12 · A3 центр тексту в плашці (пілюлі — без кутів; малі літери в сторіс і рекламі 9:16 — за висотою малих) · A4 рівні рядки (заголовок ≥ 95%, у Live ≥ 70%, текст ≥ 80%, ≤ 2 кеглі в заголовку, у Live — один) ·
 A7 стрілки з зазором ≥ 12px · A8 сторіс: без перепадів ширини рядків, плашок і карток, один кегль заголовка в серії · A9 сторіс: сусідні тексти не відрізняються лише розміром · A10 плашка не тісніша за таблицю розмірів; реклама 9:16: нижче y 1248 — лише кнопка · A11 сторіс: трекінг Druk −0.05em · A12 сторіс: нахилена плашка заходить на сусідній елемент · A13 сторіс: край заголовка = край підзаголовка · A14 Live: підзаголовок від 40px, на кадрі лише з людиною й текстом — 48px · A15 Live: по центру не більше двох сторіс поспіль · A16 Live: маркер лише для Druk, Gilroy на пігулці, плашка не стоїть усередині абзацу · A17 Live: заклик на пігулці — останній і найширший. · A18 сторіс: кодове слово в лапках, жирний Gilroy лише на ньому · A19 Live: Gilroy на кадрі одного розміру (підписи до 30px, UI й скриншоти не рахуються)
-Сторіс: відступи в блоці — 36 на око (A0); Live: один рядок на плашці (A20), плашки не ближче 96px одна під одною (A21). Заголовок сторіс — до 140px (A8), з одного слова — без маркера (A22). Стікер Instagram, бульбашка чату, скриншот — атрибут data-native.
+Сторіс: відступи в блоці — 36 на око (A0); Live: один рядок на плашці (A20), плашки не ближче 96px одна під одною (A21). Заголовок сторіс — до 140px (A8), з одного слова — без маркера (A22). Маркер у заголовку: 22px від його краю до літер сусіднього рядка, 32 з хвостиками (A23). Єдиний головний скрін кадру познач data-main-shot: заголовок не ширший за нього (A24). Стікер Instagram, бульбашка чату, скриншот — атрибут data-native.
 A6: контраст кожного тексту з тим, що під ним на рендері, — ≥ 4.5:1 по найгірших 5% площі під рядком (на фото й неоднорідному тлі — для будь-якого кегля; 3:1 лише для тексту від 48px на рівному кольорі-токені, у сторіс — і для Gilroy Medium від 36px на плашці); тінь тексту враховується, емодзі — ні.
 """
 import argparse, asyncio, json, os, re, sys
@@ -158,6 +159,7 @@ DESC = .2  # Gilroy descenders, all formats except stories: a lead-in above the 
 STORY = ('live', 'story')
 TILT_LAP = 15  # a tilted plashka above a story title may cover the tops of its letters by this much
 TRACK = -0.05  # Druk tracking in stories, em (01-foundations)
+MARK_GAP, MARK_TAIL, MARK_PAD = 22, 32, 20  # stories: from a title marker to the letters of the next row; the same when they have tails; padding of the marker (README 66)
 MAX_TITLE = 140  # Druk in stories: the largest title size (README 34)
 TALL = STORY + ('ad-story',)  # 9:16 frames: lowercase plashka text is centred by its x-height
 AD_LOW = 1248  # ads 9:16: only the CTA (data-role="plashka") may stand below this line
@@ -215,6 +217,27 @@ JS_COLLECT = r"""
       return {text: e.innerText.trim().replace(/\s+/g, ' ').slice(0, 24), druk: texts(e).every(t => /druk/i.test(getComputedStyle(t).fontFamily)), h: b.height,
               pill: parseFloat(getComputedStyle(e).borderTopLeftRadius) >= b.height / 2 - 1, inPara: !!par && lines(par).length > 1};
     });
+    const titleRows = e => {  // rows of a title: letters by font metrics, and the marker under them
+      const c = document.createElement('canvas').getContext('2d'), rows = [];
+      for (const tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); tw.nextNode();) {
+        const n = tw.currentNode; if (!n.textContent.trim()) continue;
+        const st = getComputedStyle(n.parentElement); c.font = `${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
+        let m = n.parentElement; while (m && m !== e && !filled(m)) m = m.parentElement;
+        if (m === e) m = null;
+        const mb = m ? rel(m.getBoundingClientRect()) : null, q = c.measureText('Н');
+        for (let i = 0; i < n.length; i++) {
+          if (!n.data[i].trim()) { if (rows.length && i) rows[rows.length - 1].text += ' '; continue; }
+          const rg = document.createRange(); rg.setStart(n, i); rg.setEnd(n, i + 1);
+          const r = rg.getClientRects()[0]; if (!r || !r.height) continue;
+          const z = r.height / (q.fontBoundingBoxAscent + q.fontBoundingBoxDescent), base = r.top - fr.top + z * q.fontBoundingBoxAscent, cap = z * q.actualBoundingBoxAscent;
+          const key = m ? m.id || (m.id = 'oschk_m_' + Math.random().toString(36).slice(2, 8)) : '';
+          let l = rows.find(w => w.key === key && Math.abs(w.base - base) < cap / 2);
+          if (!l) rows.push(l = {key, base, top: base - cap, cap, text: '', mark: mb && {y: mb.y, b: mb.b}});
+          l.text += st.textTransform === 'uppercase' ? n.data[i].toUpperCase() : n.data[i];
+        }
+      }
+      return rows.sort((a, b) => a.base - b.base);
+    };
     const isPill = e => {  // one line of text on a fully rounded fill
       const b = e.getBoundingClientRect();
       return filled(e) && b.height <= 100 * k && parseFloat(getComputedStyle(e).borderTopLeftRadius) >= b.height / 2 - 1 && texts(e).length > 0 && lines(e).length === 1;
@@ -245,6 +268,7 @@ JS_COLLECT = r"""
                 const q = c.measureText('Н'), r = rg.getClientRects()[0], z = r.height / (q.fontBoundingBoxAscent + q.fontBoundingBoxDescent);
                 return Math.max(0, r.top + z * (q.fontBoundingBoxAscent - q.actualBoundingBoxAscent) - e.getBoundingClientRect().top);
               })(),
+              mark: /^title$/.test(e.dataset.role) ? titleRows(e) : null,
               mixed: new Set([...e.children].map(c => getComputedStyle(c).fontSize)).size > 1,
               rad: Math.min(parseFloat(getComputedStyle(e).borderTopLeftRadius) || 0, e.getBoundingClientRect().height / 2)};
     });
@@ -259,7 +283,8 @@ JS_COLLECT = r"""
       .map(e => e.textContent.trim()).filter(t => !/^«[^»]+»$/.test(t)).map(t => t.slice(0, 24));
     // Live: Gilroy of one size; UI elements, screenshots and small captions do not count
     const gilroy = [...new Set(texts(f).filter(e => !e.closest('[data-role="free"],[data-role="content"],[data-role="fixed"],[data-ui],svg') && /gilroy/i.test(getComputedStyle(e).fontFamily)).map(e => Math.round(parseFloat(getComputedStyle(e).fontSize))))];
-    return {id: f.id || `frame${fi}`, gilroy, format: f.dataset.format, w: fr.width, h: fr.height, els, groups, shapes, bold, pills, paras};
+    const shots = [...f.querySelectorAll('[data-main-shot]')].map(e => { const b = e.getBoundingClientRect(); return Math.abs(new DOMMatrix(getComputedStyle(e).transform).b) > .001 ? Math.min(b.width, e.offsetWidth || b.width) : b.width; });
+    return {id: f.id || `frame${fi}`, shots, gilroy, format: f.dataset.format, w: fr.width, h: fr.height, els, groups, shapes, bold, pills, paras};
   });
 }
 """
@@ -524,6 +549,31 @@ async def run(path, frame_sel, outdir):
                     w = e['full'].split()
                     if len(w) == 1 and not re.search(r'\d', w[0]) and any(q['druk'] and q['text'] == w[0][:24] for q in fr['shapes']):
                         issues.append(f"A22 заголовок «{w[0]}» з одного слова стоїть на маркері: виділяти нічого, постав його просто на фото")
+            # 3b5. stories: a marker never comes close to the letters of the neighbouring title row
+            if fr['format'] in STORY:
+                for rows in [q['mark'] for q in fr['els'] if q.get('mark')]:
+                    for i, a in enumerate(rows):
+                        c = next((q for q in rows[i + 1:] if q['base'] - a['base'] > a['cap'] / 2), None)  # pieces of one row stand at the same height
+                        same = [q for q in rows if c and abs(q['base'] - c['base']) <= c['cap'] / 2]
+                        for d in same:
+                            if not (a['mark'] or d['mark']) or a['key'] and a['key'] == d['key']:
+                                continue
+                            tail = not a['mark'] and re.search('[ЦЩД,]', a['text'])
+                            need = MARK_TAIL if tail else MARK_GAP
+                            gap = ((d['mark']['y'] if d['mark'] else d['top']) - (a['mark']['b'] if a['mark'] else a['base'])) / s
+                            if abs(gap - need) > TOL:
+                                what = 'плашка закриває літери' if gap < 0 else 'відстань від краю плашки до сусіднього рядка'
+                                issues.append(f"A23 «{a['text'][:16]}» / «{d['text'][:16]}»: {what} ({gap:.0f}px, треба {need})")
+                    for q in rows:
+                        if q['mark']:
+                            up, dn = (q['top'] - q['mark']['y']) / s, (q['mark']['b'] - q['base']) / s
+                            if max(up, dn) > MARK_PAD + 6:
+                                ok.append(f"увага: поля плашки «{q['text'][:16]}» {up:.0f} / {dn:.0f} від літер, орієнтир {MARK_PAD}")
+                # 3b6. a single main screenshot: no title row is wider than it
+                if len(fr['shots']) == 1:
+                    for e in [q for q in fr['els'] if q['role'] == 'title' and q['rowW']]:
+                        if max(e['rowW']) > fr['shots'][0] + T:
+                            issues.append(f"A24 заголовок «{e['text'][:24]}» ширший за єдиний скрін ({max(e['rowW'])/s:.0f} > {fr['shots'][0]/s:.0f}): збільш скрін (до 840), перебудуй рядки або зменш кегль (від 96)")
             # 3b3. Live: one Gilroy size per story
             if fr['format'] == 'live':
                 gs = sorted({round(g / s) for g in fr['gilroy'] if g / s > CAPTION + .5})
